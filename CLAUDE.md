@@ -38,6 +38,7 @@ tmux source-file ~/.dotfiles/tmux/.config/tmux/tmux.conf
 | `elixir/` | `~/.iex.exs` |
 | `tealdeer/` | `~/Library/Application Support/tealdeer/` |
 | `windows/` | `~/bin/` (Windows launch scripts) |
+| `scripts/` | `~/.local/bin/` |
 
 ## Neovim config
 
