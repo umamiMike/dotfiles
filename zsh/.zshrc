@@ -122,6 +122,25 @@ compdef _tmuxinator tmuxinator
 source ~/.aliases
 [ -f ~/.config/wilding/shell/wildvid.sh ] && source ~/.config/wilding/shell/wildvid.sh
 
+# Where the /session-summary Claude command writes session recaps, regardless
+# of which project a session runs in.
+export CLAUDE_SESSION_SUMMARIES_DIR="$HOME/personal-journal/personal-journal/claude-sessions"
+
+# export PATH="/opt/homebrew/opt/pyside@2/bin:$PATH"
+#alias python="python3"
+
+# # instead, lazy-load:
+# nvm_lazy() {
+#   unset -f nvm node npm npx
+#   export NVM_DIR="$HOME/.nvm"
+#   [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+#   nvm "$@"
+# }
+
+# for cmd in nvm node npm npx; do
+#   alias $cmd='nvm_lazy $cmd'
+# done
+
 # [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 alias x86="arch -x86_64 zsh --login"
 alias arm="arch -arm64 zsh --login"
