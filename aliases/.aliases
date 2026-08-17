@@ -2,16 +2,19 @@
 command -v lsd &>/dev/null && alias ls='lsd'
 # alias ls='ls -lAGh'
 alias al="alias | fzf"    # fuzzy list of all aliases
-alias calc='bc -l'        # arbitrary-precision calculator
-alias clc="fc -ln -1 | awk '{\$1=\$1}1' | xclip -selection clipboard"    # copy last shell command to clipboard
+alias clc="fc -ln -1 | awk '{\$1=\$1}1' | xclip -selection clipboard" #TODO: what is this?
+alias calc='bc -l'
+
 
 # docker ========================================================================================
 if command docker &> /dev/null
 then
   alias d="docker"              # docker
-  alias dc="docker compose "    # docker compose
+  alias dc="docker compose"    # docker compose
+  alias dcd="docker compose down"
   alias dka='docker kill $(docker ps -a -q)'    # kill all running docker containers
   alias dps="docker ps"         # docker ps
+  alias dcdu="docker compose down && docker compose up -d && docker compose logs -f"
 fi
 alias ducks='du -hcks * | sort -rn | head'    # disk usage of cwd entries, largest first
 alias wild-ffrom='ff="$(fzf | xargs cat )"; echo "$ff" | fzf'    # pick a file, cat it, fzf the output
@@ -154,19 +157,21 @@ elif [ -n "$BASH_VERSION" ]; then
   fi
 fi
 
-alias hh='cat ~/.bash_history | sort | uniq | fzf'    # search bash history with fzf
+# alias hh='cat ~/.bash_history | sort | uniq | fzf'    # search bash history with fzf
 alias gsls="gsutil ls | fzf | xargs gsutil ls "    # browse gsutil ls output, then list selection
-
 #
 #
 # usage > op | xargs cat >> somefile.txt  will echo every selected file to a single text file
 alias op="fzf --preview='less {}' --bind shift-up:preview-page-up,shift-down:preview-page-down"    # fzf with a preview pane
-
 alias rgf="rg --files | rg "    # list files then filter with ripgrep
-alias se="source ~/.aliases"    # source aliases file
+alias source-aliases="source ~/.aliases"    # source aliases file
 
 alias snvim="sudo /home/mike/.nix-profile/bin/nvim"    # run nvim as sudo
 alias updateshell="nvim ~/.config/wilding/aliases.sh && source ~/.zshrc"    # edit aliases then reload zshrc
+alias np="nix profile"
+alias ndz="nix develop -c zsh"
+
+alias w-sudonvim="sudo /home/mike/.nix-profile/bin/nvim"
 
 # make a dir and cd into it
 mkdo () {
@@ -234,9 +239,10 @@ compdef mux=tmuxinator
 alias tmuxe="nvim $bf/tmux.conf"    # edit tmux config
 alias tmuxs="tmux source-file $bf/tmux.conf"    # reload tmux config
 
+tmux-kill-by-name() {tmux ls -F "#S" | fzf -m | xargs -n 1 tmux kill-session -t}
 
 # elixir  ===============================================================
-#
+
 # alias mixtest="fswatch -o -r --event=Created --event=Updated lib test | mix test  --listen-on-stdin"
 # watch lib/test and rerun mix test on change
 function mixtest() {
@@ -382,17 +388,16 @@ search-on-reddit () {
 
 # run a local ollama model on the prompt, log output to markdown
 ask_ollama () {
-  message="$@"
-  echo "${message}"
-  name="$(echo ${message:0:24} | sed s/\ /_/g).md"
-  ollama run hf.co/mradermacher/git-commit-1.5B-GGUF:Q5_K_M  "${message}"  | tee -a "${name}" | glow 
+	message="${*}"
+  ollama run hf.co/MaziyarPanahi/Qwen3-0.6B-GGUF:Q6_K  "${message}"
 }
 
 # render a file with glow
-show () {
+gglow () {
 	cat "${1}" | glow
 }
 # corpus ======================================================================================
+# corpus  wilding journal ======================================================================================
 
 
 ngrep() {
@@ -453,16 +458,6 @@ git-fetchout ()
     git fetch ${REPO} ${BRANCH} && git checkout ${BRANCH}
 }
 
-# gitpole () {
-#
-# 	while true; do
-# 		git add .
-# 		git commit -m "${1}"
-# 		sleep 1;
-# 	done
-#
-# }
-
 gitreport-wilding() {
 	while  [[ $# -gt 0 ]]; do
 		case "$1" in
@@ -514,3 +509,11 @@ export FZF_DEFAULT_COMMAND='rg --files'
 export wt=/home/mikew/repos/worktrees
 alias nvime='nvim $(fzf)'
 alias of='nvim $(rg --files | fzf)'
+# Cloud service related ========================================
+
+	#  list things with gsutils
+alias gsls="gsutil ls | fzf | xargs gsutil ls "
+# strip first word and space from out
+# EX: history | strip_first will remove the numbering
+# Terminal convenience ==========================================
+w-strip_first() { awk '{$1=""; sub(/^ /, ""); print}'; }
