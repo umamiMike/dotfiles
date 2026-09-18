@@ -106,6 +106,10 @@ if [ -e '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh' ]; then
   . '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh'
 fi
 
+if [ -e "$HOME/.nix-profile/etc/profile.d/nix.sh" ]; then
+  . "$HOME/.nix-profile/etc/profile.d/nix.sh"
+fi
+
 # Set personal aliases, overriding those provided by Oh My Zsh libs,
 # plugins, and themes. Aliases can be placed here, though Oh My Zsh
 # users are encouraged to define aliases within a top-level file in
@@ -123,6 +127,8 @@ setopt completealiases
 source ~/tmuxinator_completion.zsh
 compdef _tmuxinator tmuxinator
 source ~/.aliases
+# refuge.env is machine-local (not stowed) — only source it where it exists
+[ -f ~/.refuge.env ] && source ~/.refuge.env
 export PATH=$PATH:~/repos/byoi/bin
 export PATH=$PATH:~/go/bin
 export PATH=$PATH:~/.config/wilding/shell
