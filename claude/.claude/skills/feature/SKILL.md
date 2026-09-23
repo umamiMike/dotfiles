@@ -50,6 +50,45 @@ in `.claude/features/` (see `2026-08-27-pass-root-load-perf.md`) — a
 title, prose sections covering problem/root cause/agreed scope/open
 items as applicable — not a rigid fill-in-the-blank template.
 
+Open with a short **user story** section, right after the title, before
+any technical detail — 2-4 sentences a product owner can read without
+wading through file paths or root-cause analysis: who's affected, what's
+wrong or wanted, and why it matters. Plain language only, same register
+as the manager-facing Gitea issue in step 3 (no code, no file:line
+references, no implementation detail). The rest of the doc (root cause,
+agreed scope, etc.) still gets the full technical treatment below it.
+
+Wrap prose lines at ~80 characters. Never break a line in the middle of
+an inline code span (`` `like this` ``) or a link — CommonMark collapses
+a line break inside a code span into a literal space, which mangles the
+rendered text (e.g. `` `foo.bar` `` split across lines renders as
+`` foo. bar ``). Move the whole span to the next line instead of
+splitting it. Literal example values in fenced code blocks (e.g. a real
+file path) are exempt — don't break those just to hit 80 columns if it
+would misrepresent the literal value.
+
+Prefer full fenced code blocks (` ```...``` `) over sprinkling inline
+code spans through prose. A file path, identifier, or short code
+snippet called out on its own line reads better as its own fenced
+block than as `` `inline` `` clutter — the doc should read longer
+vertically rather than dense with backticks. Reserve inline code spans
+for short references genuinely embedded mid-sentence where pulling
+them into a block would break the sentence's flow.
+
+Wrap exact filenames and code locations (`path/to/file.py:123-145`
+style references) in their own collapsible block right where they're
+mentioned, so prose reads as a clean narrative and the precise
+citation is available on demand rather than cluttering the sentence:
+```html
+<details><summary>source</summary>
+
+    path/to/file.py:123-145
+
+</details>
+```
+One per callout, inline at that point in the prose — not one big
+"references" section collected at the end of the doc.
+
 Show it to the user. Revise in place until they confirm they're satisfied.
 This file stays **uncommitted** on the current branch until step 4.
 
@@ -90,11 +129,12 @@ Keep the returned issue number — needed in step 5.
   here) — summarize planned scope, and link to the feature doc as a
   clickable Gitea source URL (not a bare file path) so it opens directly
   in the browser:
-  `<gitea-base>/<org>/<repo>/src/commit/<commit-sha>/<path>` — use the
-  SHA of the commit that added the feature doc (step 4's first commit)
-  and the doc's repo-relative path. Confirm the drafted title/body with
-  the user before running the script, same as any other Gitea write in
-  this workflow.
+  `<gitea-base>/<org>/<repo>/src/branch/<branch>/<path>` — use the
+  **branch name**, not a commit SHA, so the link keeps resolving to the
+  doc's current content if it's revised later on the same branch (a
+  SHA-pinned link goes stale the moment the doc changes). Confirm the
+  drafted title/body with the user before running the script, same as
+  any other Gitea write in this workflow.
   - If the PR body needs updating later (e.g. the feature doc changes,
     or this link wasn't added at creation time), edit it in place via
     `.claude/skills/feature/edit_pull_request.py`:
