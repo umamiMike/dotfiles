@@ -39,6 +39,12 @@ alias gano='git status --porcelain | cut -c4-'        # all changed: staged + un
 alias gr="git rebase"
 alias gw='git worktree'
 
+cd-git-worktree() {
+	target=$(git worktree list | cut -d' ' -f 1 | sed 's/\/.git.*//')
+	target="$(echo $target | sort -u | fzf)"
+	[ -n "$target" ] && cd "$target"
+}
+
 alias n-gsno='nvim $(gsno | fzf)'     # open staged files
 alias n-gano='nvim $(gano | fzf)'     # open any changed/untracked file
 # remind what aliases and functions do
@@ -409,3 +415,5 @@ refuge() {
   local repo="${1:-$(basename $(git rev-parse --show-toplevel 2>/dev/null))}"
   open "https://dev.rocketchat.app/refuge/${repo}" &> /dev/null ||  explorer.exe "https://dev.rocketchat.app/refuge/${repo}"
 }
+
+
