@@ -258,6 +258,7 @@ vim.keymap.set('n', '<leader>-', ':sp<cr>', { desc = 'split horizontal' })
 vim.keymap.set('n', '-', ':Ex<CR>', { desc = 'go up' })
 vim.keymap.set('n', '<leader>[', ':norm! I- [ ] <cr> ', { desc = 'convert current line to checklist' })
 vim.keymap.set('v', 'nn', ':NR!<cr>', { desc = 'narrow region' })
+vim.keymap.set('n', '<leader>e', ':qal!<CR>', { desc = 'quit all quick' })
 
 ------------ python specific functions
 local function insert_print_from_word()
