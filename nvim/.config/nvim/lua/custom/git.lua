@@ -1,7 +1,13 @@
 local M = {}
 
+vim.api.nvim_create_autocmd("VimEnter", {
+  callback = function()
+    if vim.o.diff then vim.cmd("windo set wrap") end
+  end,
+})
+
 vim.opt.fillchars = {
-  diff = '╱',
+  diff = ' ',
 }
 
 vim.opt.diffopt = {
@@ -38,7 +44,8 @@ M.whichkey_spec = {
 ----- git keymaps
 vim.keymap.set('n', '<leader>go', ':tab Git<CR>', { desc = 'open git in tab' })
 vim.keymap.set('n', '<leader>gl', ':0Gclog<CR>', { desc = 'file history to quickfix' })
-vim.keymap.set('n', '<leader>gd', function()
+vim.keymap.set('n', '<leader>gd', ':Gvdiffsplit<CR>', { desc = 'diff the current file' })
+vim.keymap.set('n', '<leader>gD', function()
   vim.ui.input({ prompt = 'Diff against revision: ' }, function(rev)
     if rev and rev ~= '' then
       vim.cmd('Gvdiffsplit ' .. rev)

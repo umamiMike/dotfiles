@@ -38,6 +38,8 @@ alias gsno='git diff --name-only --staged'            # staged files, name-only
 alias gano='git status --porcelain | cut -c4-'        # all changed: staged + unstaged + untracked
 alias gr="git rebase"
 alias gw='git worktree'
+alias gwl='git worktree list'
+alias gwm='git worktree move'
 
 cd-git-worktree() {
 	target=$(git worktree list | cut -d' ' -f 1 | sed 's/\/.git.*//')
@@ -417,3 +419,5 @@ refuge() {
 }
 
 
+# follow a file written by a Windows process (tail -f on /mnt goes quiet for those): wtail <file> [lines]
+wtail() { powershell.exe -NoProfile -Command "Get-Content -Wait -Tail ${2:-20} '$(wslpath -w "$1")'"; }
