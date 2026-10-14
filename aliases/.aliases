@@ -42,10 +42,12 @@ alias gwl='git worktree list'
 alias gwm='git worktree move'
 
 cd-git-worktree() {
-	target=$(git worktree list | cut -d' ' -f 1 | sed 's/\/.git.*//')
-	target="$(echo $target | sort -u | fzf)"
+	local line target
+	line=$(git worktree list | sed 's|/\.git[^ ]*||' | sort -u | fzf)
+	target=$(echo "$line" | awk '{print $1}')
 	[ -n "$target" ] && cd "$target"
 }
+alias gwcd='cd-git-worktree'
 
 alias n-gsno='nvim $(gsno | fzf)'     # open staged files
 alias n-gano='nvim $(gano | fzf)'     # open any changed/untracked file
@@ -421,3 +423,84 @@ refuge() {
 
 # follow a file written by a Windows process (tail -f on /mnt goes quiet for those): wtail <file> [lines]
 wtail() { powershell.exe -NoProfile -Command "Get-Content -Wait -Tail ${2:-20} '$(wslpath -w "$1")'"; }
+
+# ============== git (moved from ~/.refuge.env)
+alias gco="git commit"
+alias gdt="git difftool"
+alias glp='git log  --pretty="%h%x09%an%x09%ad%x09%s" --date=short'
+alias grs="git restore --staged"
+alias gdog="git log --all --decorate --oneline  --graph"
+
+git-story-wilding ()
+{
+    git log --pretty=format:"%ad | %an |  %s" --date=short --reverse ${1}..HEAD
+}
+
+git-fetchout ()
+{
+    REPO="${1}"
+    BRANCH="${2}"
+    git fetch ${REPO} ${BRANCH} && git checkout ${BRANCH}
+}
+
+# gitpole () {
+#
+# 	while true; do
+# 		git add .
+# 		git commit -m "${1}"
+# 		sleep 1;
+# 	done
+#
+# }
+
+gitreport-wilding() {
+	while  [[ $# -gt 0 ]]; do
+		case "$1" in
+			-d|--daily)
+				oldest=$(git log --since="yesterday" --pretty=format:"%H" | tail -n 1)
+
+				git log --since="yesterday" --pretty=format:"%s" --reverse
+
+				echo " "
+				git diff  HEAD $oldest --stat
+
+				shift 1
+				;;
+			-w|--weekly)
+				last_monday=$(date -d last-monday +%Y-%m-%d)
+
+				oldest=$(git log --since="$last_monday" --pretty=format:"%H" | tail -n 1)
+
+				echo "commits in the last week"
+				echo  " "
+				git log --since="$last_monday" --pretty=format:"%s" --reverse
+				echo " "
+				git diff  HEAD $oldest --stat
+				shift 1
+				;;
+			-c|--csv)
+				git log --pretty=format:"%as,%cn,%s"
+				shift 1
+				;;
+			-h|--help)
+				echo " -c for csv, -w for weekly, -d for daily"
+				shift 1
+				;;
+
+			*)
+				git log --pretty=format:"%as     %cn     %s"
+				shift 1
+				;;
+		esac
+
+	done
+}
+
+# jump to the root of the repo you are in
+alias cdh='cd $(git rev-parse --show-toplevel)'
+
+# ============== misc (moved from ~/.refuge.env)
+export FZF_DEFAULT_COMMAND='rg --files'
+export wt=/home/mikew/repos/worktrees
+alias nvime='nvim $(fzf)'
+alias of='nvim $(rg --files | fzf)'

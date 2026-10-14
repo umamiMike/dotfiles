@@ -92,13 +92,6 @@ bindkey "^P" up-line-or-search
 # You may need to manually set your language environment
 # export LANG=en_US.UTF-8
 
-# Preferred editor for local and remote sessions
-if [[ -n $SSH_CONNECTION ]]; then
-  export EDITOR='vim'
-else
-  export EDITOR='nvim'
-fi
-
 # Compilation flags
 # export ARCHFLAGS="-arch $(uname -m)"
 
@@ -127,11 +120,6 @@ setopt completealiases
 source ~/tmuxinator_completion.zsh
 compdef _tmuxinator tmuxinator
 source ~/.aliases
-# refuge.env is machine-local (not stowed) — only source it where it exists
-[ -f ~/.refuge.env ] && source ~/.refuge.env
-export PATH=$PATH:~/repos/byoi/bin
-export PATH=$PATH:~/go/bin
-export PATH=$PATH:~/.config/wilding/shell
 [ -f ~/.config/wilding/shell/wildvid.sh ] && source ~/.config/wilding/shell/wildvid.sh
 
 # [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
@@ -139,14 +127,16 @@ alias x86="arch -x86_64 zsh --login"
 alias arm="arch -arm64 zsh --login"
 source <(fzf --zsh)
 
-export PYENV_ROOT="$HOME/.pyenv"
-if command -v pyenv &>/dev/null || [[ -d $PYENV_ROOT/bin ]]; then
-  [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-  eval "$(pyenv init -)"
-fi
+# export PYENV_ROOT="$HOME/.pyenv"
+# if command -v pyenv &>/dev/null || [[ -d $PYENV_ROOT/bin ]]; then
+#   [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+#   eval "$(pyenv init -)"
+# fi
 eval "$(tmuxinator completion zsh)"
 
 # zprof
 
-[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
-export PATH="$HOME/.local/bin:$PATH"
+# [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
+
+# refuge.env is machine-local (not stowed), loaded last so it can override; only source it where it exists
+[ -f ~/.refuge.env ] && source ~/.refuge.env
