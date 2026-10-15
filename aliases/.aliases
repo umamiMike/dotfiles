@@ -18,6 +18,16 @@ alias wild-ffrom='ff="$(fzf | xargs cat )"; echo "$ff" | fzf'    # pick a file, 
 
 alias fswatch-ruby="fswatch -o -r --event=Created --event=Updated lib test"    # watch lib/test for ruby file changes
 
+# use git.exe when cwd is in the Windows domain (drive path or non-WSL UNC), else the Linux git
+git() {
+  local winpath
+  winpath=$(wslpath -w "$PWD" 2>/dev/null)
+  case "$winpath" in
+    '\\wsl.localhost\'* | '\\wsl$\'* | '') command git "$@" ;;
+    *) git.exe "$@" ;;
+  esac
+}
+
 alias ga='git add'                # git add
 
 alias gig='git add .gitignore && git commit -m "ignore"'    # add .gitignore and commit as "ignore"
