@@ -138,5 +138,7 @@ eval "$(tmuxinator completion zsh)"
 
 # [ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
+export PATH="$HOME/.local/bin/ffmpeg:$PATH"
+
 # refuge.env is machine-local (not stowed), loaded last so it can override; only source it where it exists
 [ -f ~/.refuge.env ] && source ~/.refuge.env
