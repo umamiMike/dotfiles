@@ -1,0 +1,13 @@
+# TODO: add better nameing
+# Turn into a function call
+# Add repeat function call based on arg
+
+#!/bin/bash
+path=$(dirname "$1")
+fname=$(basename "$1")
+dblfile="${fname}_dblspeed.mov"
+resfile="${fname}_1920.mov"
+optimizedfile="${fname}_1920_optimized.mov"
+
+
+ffmpeg -i $resfile -b 1000k $optimizedfile
