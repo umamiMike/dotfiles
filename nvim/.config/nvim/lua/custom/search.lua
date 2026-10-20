@@ -89,6 +89,10 @@ M.telescope = { -- Fuzzy Finder (files, lsp, etc)
     vim.keymap.set('n', '<leader><leader>', function()
       builtin.buffers(get_ivy())
     end, { desc = '[ ] Find existing buffers' })
+    vim.keymap.set('n', '<leader>so', function()
+      builtin.oldfiles(get_ivy())
+    end, { desc = '[o] recent files' })
+
     -- It's also possible to pass additional configuration options.
     --  See `:help telescope.builtin.live_grep()` for information about particular keys
     vim.keymap.set('n', '<leader>s/', function()

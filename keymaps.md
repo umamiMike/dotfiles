@@ -33,6 +33,7 @@
 |-----|--------|
 | `prefix + r` | Reload tmux config |
 | `prefix + h` | Toggle status bar |
+| `prefix + N` | Re-apply auto window name (repo [branch]) |
 
 ### Copy Mode (vi)
 
