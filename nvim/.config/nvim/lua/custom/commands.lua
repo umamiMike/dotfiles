@@ -58,6 +58,31 @@ vim.api.nvim_create_user_command('FindMarkdown', function()
 	}
 end, {})
 
+-- open straight into a picker: nvim +FindFiles / nvim +LiveGrep
+-- -c / +cmd run before VimEnter (when telescope is set up), so wait for startup to finish
+local function open_picker_when_ready(picker)
+	if vim.v.vim_did_enter == 1 then
+		require('telescope.builtin')[picker]()
+		return
+	end
+	vim.api.nvim_create_autocmd('VimEnter', {
+		once = true,
+		callback = function()
+			vim.schedule(function()
+				require('telescope.builtin')[picker]()
+			end)
+		end,
+	})
+end
+
+vim.api.nvim_create_user_command('FindFiles', function()
+	open_picker_when_ready 'find_files'
+end, {})
+
+vim.api.nvim_create_user_command('LiveGrep', function()
+	open_picker_when_ready 'live_grep'
+end, {})
+
 vim.api.nvim_create_user_command('FindBreakpoints', function()
 	require('telescope.builtin').grep_string {
 		search = 'breakpoint()',

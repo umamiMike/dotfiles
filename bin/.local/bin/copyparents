@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Copy the parent directory of each listed file into a single destination.
+
+Reads file paths from stdin, one per line (e.g. from `find`), and copies each
+unique parent directory recursively into DEST. If a different parent directory
+shares a basename with one already in DEST, the copy is renamed name_2, name_3...
+
+Usage:
+    find . -name foo.txt | copyparents DEST
+"""
+
+import argparse
+import shutil
+import sys
+from pathlib import Path
+
+
+def parent_dirs(lines: list[str]) -> list[Path]:
+    """Return unique resolved parent dirs of the given paths, in first-seen order."""
+    seen: dict[Path, None] = {}
+    for line in lines:
+        text = line.strip()
+        if not text:
+            continue
+        path = Path(text)
+        if not path.exists():
+            print(f"warning: skipping missing path: {text}", file=sys.stderr)
+            continue
+        seen.setdefault(path.resolve().parent, None)
+    return list(seen)
+
+
+def unique_target(dest: Path, name: str) -> Path:
+    """Return dest/name, or dest/name_N for the first free N >= 2."""
+    target = dest / name
+    counter = 2
+    while target.exists():
+        target = dest / f"{name}_{counter}"
+        counter += 1
+    return target
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("dest", type=Path, help="destination directory")
+    args = parser.parse_args()
+
+    dest: Path = args.dest.resolve()
+    dest.mkdir(parents=True, exist_ok=True)
+
+    status = 0
+    for parent in parent_dirs(sys.stdin.readlines()):
+        if parent == dest or dest in parent.parents:
+            print(f"warning: skipping {parent} (inside destination)", file=sys.stderr)
+            continue
+        if parent in dest.parents:
+            print(f"error: destination is inside {parent}, refusing to copy", file=sys.stderr)
+            status = 1
+            continue
+        target = unique_target(dest, parent.name)
+        try:
+            shutil.copytree(parent, target)
+        except (OSError, shutil.Error) as exc:
+            print(f"error: {parent}: {exc}", file=sys.stderr)
+            status = 1
+            continue
+        print(f"{parent} -> {target}")
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

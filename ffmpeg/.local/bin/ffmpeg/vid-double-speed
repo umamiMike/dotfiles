@@ -30,4 +30,4 @@
 # Change the value of -r to the desired playback frame rate.
 
 
-ffmpeg -i "$1" -filter:v "setpts=0.5*PTS" -filter:a "atempo=2.0" "$1-dbltime.mp4"
+ffmpeg -i "$1" -filter:v "setpts=0.5*PTS" -filter:a "atempo=2.0" "$1-double-speed.mp4"

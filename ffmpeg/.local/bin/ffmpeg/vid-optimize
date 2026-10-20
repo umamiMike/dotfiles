@@ -1,0 +1,5 @@
+#!/bin/bash
+in_name="$1"
+outname="${in_name%.*}_optimized.mov"
+
+ffmpeg -i "$in_name" -b 1000k "$outname"
