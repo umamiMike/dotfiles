@@ -1,9 +1,9 @@
 #!/bin/sh
 command -v lsd &>/dev/null && alias ls='lsd'
 # alias ls='ls -lAGh'
-alias al="alias | fzf"    # fuzzy list of all aliases
-alias clc="fc -ln -1 | awk '{\$1=\$1}1' | xclip -selection clipboard" #TODO: what is this?
-alias calc='bc -l'
+alias h-alias-list="alias | fzf"    # fuzzy list of all aliases
+alias w-clc="fc -ln -1 | awk '{\$1=\$1}1' | xclip -selection clipboard" #TODO: what is this?
+alias w-calc='bc -l'
 
 
 # docker ========================================================================================
@@ -16,10 +16,9 @@ then
   alias dps="docker ps"         # docker ps
   alias dcdu="docker compose down && docker compose up -d && docker compose logs -f"
 fi
-alias ducks='du -hcks * | sort -rn | head'    # disk usage of cwd entries, largest first
-alias wild-ffrom='ff="$(fzf | xargs cat )"; echo "$ff" | fzf'    # pick a file, cat it, fzf the output
+alias w-du='du -hcks * | sort -rn | head'    # disk usage of cwd entries, largest first
+alias f-cat='ff="$(fzf | xargs cat )"; echo "$ff" | fzf'    # pick a file, cat it, fzf the output
 
-alias fswatch-ruby="fswatch -o -r --event=Created --event=Updated lib test"    # watch lib/test for ruby file changes
 
 # use git.exe when cwd is in the Windows domain (drive path or non-WSL UNC), else the Linux git
 git() {
@@ -43,11 +42,11 @@ alias gd='git diff'               # git diff
 alias gdh='git diff HEAD~1'       # diff the last commit
 alias gf="git fetch"
 alias gfo="git fetch origin"
-alias g-both="git ls-files -u"
+alias gboth="git ls-files -u"
 
 alias gu="git ls-files -u | cut -f 2 | sort -u"
 alias gdno='git diff --name-only'                     # git diff, name-only
-alias gsno='git diff --name-only --staged'            # staged files, name-only
+alias gdnos='git diff --name-only --staged'            # staged files, name-only
 alias gano='git status --porcelain | cut -c4-'        # all changed: staged + unstaged + untracked
 alias gr="git rebase"
 alias gra="git rebase --abort"
@@ -56,18 +55,17 @@ alias gw='git worktree'
 alias gwl='git worktree list'
 alias gwm='git worktree move'
 
-cd-git-worktree() {
+gwcd() {
 	local line target
 	line=$(git worktree list | sed 's|/\.git[^ ]*||' | sort -u | fzf)
 	target=$(echo "$line" | awk '{print $1}')
 	[ -n "$target" ] && cd "$target"
 }
-alias gwcd='cd-git-worktree'
 
 alias n-gsno='nvim $(gsno | fzf)'     # open staged files
 alias n-gano='nvim $(gano | fzf)'     # open any changed/untracked file
 # remind what aliases and functions do
-w-help() {
+h-aliases() {
   {
     grep -E "^alias " ~/.aliases | sed -E "s/^alias ([^=]+)=.*#[[:space:]]*/\1  /; s/^alias ([^=]+)=.*/\1/"
     awk '
@@ -101,9 +99,8 @@ alias grv='git remote -v'    # git remote -v
 
 alias gs='git status'    # git status
 
-alias g-conflict='nvim $(git ls-files -u | cut -f 2| fzf)' # fix conflicted files
+alias gconflict='nvim $(git ls-files -u | cut -f 2| fzf)' # fix conflicted files
 
-alias vba='. venv/bin/activate'    # activate python venv
 # Git alias tab completions (bash + zsh compatible)
 if [ -n "$ZSH_VERSION" ]; then
   # Wrapper approach: rewrite words array so zsh's native _git sees
@@ -160,34 +157,33 @@ elif [ -n "$BASH_VERSION" ]; then
 fi
 
 # alias hh='cat ~/.bash_history | sort | uniq | fzf'    # search bash history with fzf
-alias gsls="gsutil ls | fzf | xargs gsutil ls "    # browse gsutil ls output, then list selection
+alias w-cloud-ls="gsutil ls | fzf | xargs gsutil ls "    # browse gsutil ls output, then list selection
 #
 #
-# usage > op | xargs cat >> somefile.txt  will echo every selected file to a single text file
-alias op="fzf --preview='less {}' --bind shift-up:preview-page-up,shift-down:preview-page-down"    # fzf with a preview pane
-alias rgf="rg --files | rg "    # list files then filter with ripgrep
-alias source-aliases="source ~/.aliases"    # source aliases file
+# usage > f-preview | xargs cat >> somefile.txt  will echo every selected file to a single text file
+alias f-preview="fzf --preview='less {}' --bind shift-up:preview-page-up,shift-down:preview-page-down"    # fzf with a preview pane
+alias f-files="rg --files | rg "    # list files then filter with ripgrep
+alias w-source-aliases="source ~/.aliases"    # source aliases file
 
-alias snvim="sudo /home/mike/.nix-profile/bin/nvim"    # run nvim as sudo
-alias updateshell="nvim ~/.config/wilding/aliases.sh && source ~/.zshrc"    # edit aliases then reload zshrc
-alias np="nix profile"
-alias ndz="nix develop -c zsh"
+alias n-sudo="sudo /home/mike/.nix-profile/bin/nvim"    # run nvim as sudo
+alias w-updateshell="nvim ~/.aliases && source ~/.zshrc"    # edit aliases then reload zshrc
+alias nix-p="nix profile"
+alias nix-dev="nix develop -c zsh"
 
-alias w-sudonvim="sudo /home/mike/.nix-profile/bin/nvim"
 
 # make a dir and cd into it
-mkdo () {
+w-mkdo () {
   mkdir $1
   cd $1
 }
 
 # look up a cheat.sh page for the given topic
-cheat () {
+h-cheat () {
   echo "${*}"
   curl -s "https://cheat.sh/${*}?T" | cat
 }
 # create and open a new dated hugo post
-hn () {
+j-post () {
 cd $mob/projects
 logts=$(date +"%Y%m%d")
 hugo new "${1}${logts}.md" &> /dev/null
@@ -196,30 +192,30 @@ cd -
 }
 
 # open project-hub in nvim, filtered by pattern
-projects () {
+j-projects () {
   cd $HOME/repos/project-hub/
   nvim -c ":FindFiles ${*}"
   cd -
 }
 
 # I liked it in elixir so I made a little convenience function for help
-h () {
+h-help () {
   $1 --help | bat
 }
 
 # print $PATH, one entry per line
-paths () {
+w-paths () {
   echo $PATH | sed -r 's/\:/\n/g'
 }
 
 # make a temporary json file
-tjson() { 
+w-tjson() { 
 mktemp --suffix ".json" 
 }
 
 
 # open personal-journal content dir in nvim
-resources () {
+j-resources () {
 cd $mob/projects/content/
 nvim .
 cd -
@@ -227,7 +223,7 @@ cd -
 }
 
 # diff-so-fancy view of a past commit (default HEAD)
-gitdiff () {
+gdfancy () {
   [ $# -eq 0 ] && diffy=0 || diffy="$*"
   echo "$diffy"
   git diff HEAD~"$diffy" | diff-so-fancy | bat
@@ -238,27 +234,27 @@ gitdiff () {
 
 alias mux="tmuxinator"    # tmuxinator
 compdef mux=tmuxinator
-alias tmuxe="nvim $bf/tmux.conf"    # edit tmux config
-alias tmuxs="tmux source-file $bf/tmux.conf"    # reload tmux config
+alias mux-edit="nvim $bf/tmux.conf"    # edit tmux config
+alias mux-reload="tmux source-file $bf/tmux.conf"    # reload tmux config
 
-tmux-kill-by-name() {tmux ls -F "#S" | fzf -m | xargs -n 1 tmux kill-session -t}
+mux-kill() { tmux ls -F "#S" | fzf -m | xargs -n 1 tmux kill-session -t; }
 
 # elixir  ===============================================================
 
 # alias mixtest="fswatch -o -r --event=Created --event=Updated lib test | mix test  --listen-on-stdin"
 # watch lib/test and rerun mix test on change
-function mixtest() {
+function ex-test() {
   [ "$1" != "" ] && cmd="$1"  || cmd="mix test --listen-on-stdin"
   fswatch -o -r --event=Created --event=Updated lib test | eval $cmd
 }
 
-alias fselixir="fswatch -o -r --event=Created --event=Updated lib test"    # watch lib/test for file changes
+alias ex-watch="fswatch -o -r --event=Created --event=Updated lib test"    # watch lib/test for file changes
 # elixir related
 
 # dealing with overloaded printout
 # feeds the test in to a log file 
 # and trims out everything but the first 1000 lines
-function mixtesthead () {
+function ex-testhead () {
   [ "$1" != "" ] && cmd="$1"  || cmd="mix test"
   eval "$cmd" >| runlog.ex
   sed -i '1000,$d' runlog.ex
@@ -269,23 +265,23 @@ function mixtesthead () {
 
 
 # open todo.md in cwd (or fd-found todo.md)
-td() {
+n-todo() {
 	todo_path=$(fd todo.md -1)
 	[ -e  "${todo_path}" ] && nvim "${todo_path}" || nvim ./todo.md
 }
 
 # run wild-progbar.sh with args
-wild-tmr() {
+w-tmr() {
 wild-progbar.sh $1 "$2"
 }
 
-findem() {
+f-watchgrep() {
 # TODO: figure out what this does or delete
 ls *.* | entr -s "clear; rg $1 $2"
 }
 
 # open a ripgrep/fzf-picked file in nvim, with preview toggle
-Files () {
+n-files () {
   nvim "$(rg  --files |   fzf --prompt=$PWD/ \
     --preview-window='up:50%:hidden' \
     --bind 'ctrl-/:toggle-preview' \
@@ -295,8 +291,8 @@ Files () {
     }
 
 # using ripgrep combined with preview
-# find-in-file - usage: fif <searchTerm>
-fif () {
+# find-in-file - usage: f-in <searchTerm>
+f-in () {
   if [ ! "$#" -gt 0 ]; then echo "Need a string to search for!"; return 1; fi
   rg --files-with-matches --no-messages "$1" | fzf --preview "highlight -O ansi -l {} 2> /dev/null | rg --colors 'match:bg:yellow' --ignore-case --pretty --context 10 '$1' || rg --ignore-case --pretty --context 10 '$1' {}"
 }
@@ -304,15 +300,15 @@ fif () {
 # alternative using ripgrep-all (rga) combined with fzf-tmux preview
 # implementation below makes use of "open" on macOS, which can be replaced by other commands if needed.
 # allows to search in PDFs, E-Books, Office documents, zip, tar.gz, etc. (see https://github.com/phiresky/ripgrep-all)
-# find-in-file - usage: fif <searchTerm> or fif "string with spaces" or fif "regex"
-fifa() {
+# find-in-file - usage: f-in-all <searchTerm> or f-in-all "string with spaces" or f-in-all "regex"
+f-in-all() {
     if [ ! "$#" -gt 0 ]; then echo "Need a string to search for!"; return 1; fi
     local file
     file="$(rg --max-count=1 --ignore-case --files-with-matches --no-messages "$@" | fzf-tmux +m --preview="rga --ignore-case --pretty --context 10 '"$@"' {}")" && open "$file"
 }
 
 # run the given command and add its output to copyq
-copyq-to () {
+w-copyq-to () {
 copyq add --  "$(${*})"
 }
 
@@ -360,49 +356,49 @@ flatcopy () {
 }
 
 # watch path $1, rerun command $2 on change
-watchnrun () {
+w-watchnrun () {
  f="$1"; c="$2" &&  find $f  | entr $c $f
 }
 
 # browse aliases file with fzf
-view-aliases () {
-  cat ~.aliases | fzf
+h-alias-file () {
+  fzf < ~/.aliases
 }
 
 # edit aliases file in nvim, then re-source it
-wild-editAliases () {
-  nvim "~/.aliases"
-  source "~/.aliases"
+w-edit-aliases () {
+  nvim ~/.aliases
+  source ~/.aliases
 }
 
 # open a file in the personal journal repo
-wilding-journal () {
+j-open () {
   cd "$HOME/personal-journal/personal-journal"
   nvim "$HOME/personal-journal/personal-journal/${1}"
   cd -
 }
 
 # google search restricted to reddit.com
-search-on-reddit () {
+f-reddit () {
   firefox "https://www.google.com/search?q=${1}+site%3Areddit.com"
 
 }
 
 # run a local ollama model on the prompt, log output to markdown
-ask_ollama () {
+w-ollama () {
 	message="${*}"
   ollama run hf.co/MaziyarPanahi/Qwen3-0.6B-GGUF:Q6_K  "${message}"
 }
 
 # render a file with glow
-gglow () {
+w-glow () {
 	cat "${1}" | glow
 }
 # corpus ======================================================================================
 # corpus  wilding journal ======================================================================================
 
 
-ngrep() {
+n-grep() {
   if [ -z "$1" ]; then
     nvim -c "lua vim.schedule(function() vim.cmd('Telescope live_grep') end)"
   else
@@ -411,20 +407,18 @@ ngrep() {
 }
 
 # live-grep the personal journal tech notes in nvim
-tldw () {
+h-notes () {
 cd ~/personal-journal/personal-journal/tech && nvim -c "lua require('telescope.builtin').live_grep({search = '$*'})"
 }
 
 # find files in the personal journal tech notes in nvim
-tldf () {
+h-notes-files () {
 cd ~/personal-journal/personal-journal/tech && nvim -c "lua require('telescope.builtin').find_files({search_file = '$*'})"
 }
 
 # convert markdown to pdf and open it
-makepdf() { md2pdf $1; open "$(echo $1 | sed 's/\.md/\.pdf/g')"}
+w-pdf() { md2pdf $1; open "$(echo $1 | sed 's/\.md/\.pdf/g')"; }
 
-# pick tmux session(s) by name and kill them
-tmux-kill-by-name() {tmux ls -F "#S" | fzf -m | xargs -n 1 tmux kill-session -t}
 
 
 # function gaa() {
@@ -432,35 +426,34 @@ tmux-kill-by-name() {tmux ls -F "#S" | fzf -m | xargs -n 1 tmux kill-session -t}
 # }
 # open this repo's Rocket Chat channel in the browser
 	#
-refuge() {
+w-refuge() {
   local repo="${1:-$(basename $(git rev-parse --show-toplevel 2>/dev/null))}"
   open "https://dev.rocketchat.app/refuge/${repo}" &> /dev/null ||  explorer.exe "https://dev.rocketchat.app/refuge/${repo}"
 }
 
 
 # follow a file written by a Windows process (tail -f on /mnt goes quiet for those): wtail <file> [lines]
-wtail() { powershell.exe -NoProfile -Command "Get-Content -Wait -Tail ${2:-20} '$(wslpath -w "$1")'"; }
+w-tail() { powershell.exe -NoProfile -Command "Get-Content -Wait -Tail ${2:-20} '$(wslpath -w "$1")'"; }
 
 # ============== git (moved from ~/.refuge.env)
 alias gco="git commit"
 alias gdt="git difftool"
 alias glp='git log  --pretty="%h%x09%an%x09%ad%x09%s" --date=short'
-alias grs="git restore --staged"
 alias gdog="git log --all --decorate --oneline  --graph"
 
-git-story-wilding ()
+gstory ()
 {
     git log --pretty=format:"%ad | %an |  %s" --date=short --reverse ${1}..HEAD
 }
 
-git-fetchout ()
+gfetchout ()
 {
     REPO="${1}"
     BRANCH="${2}"
     git fetch ${REPO} ${BRANCH} && git checkout ${BRANCH}
 }
 
-gitreport-wilding() {
+greport() {
 	while  [[ $# -gt 0 ]]; do
 		case "$1" in
 			-d|--daily)
@@ -504,18 +497,15 @@ gitreport-wilding() {
 }
 
 # jump to the root of the repo you are in
-alias cdh='cd $(git rev-parse --show-toplevel)'
+alias groot='cd $(git rev-parse --show-toplevel)'
 
 # ============== misc (moved from ~/.refuge.env)
 export FZF_DEFAULT_COMMAND='rg --files'
 export wt=/home/mikew/repos/worktrees
-alias nvime='nvim $(fzf)'
-alias of='nvim $(rg --files | fzf)'
+alias n-fzf='nvim $(rg --files | fzf)'
 # Cloud service related ========================================
 
-	#  list things with gsutils
-alias gsls="gsutil ls | fzf | xargs gsutil ls "
 # strip first word and space from out
-# EX: history | strip_first will remove the numbering
+# EX: history | w-strip-first will remove the numbering
 # Terminal convenience ==========================================
-w-strip_first() { awk '{$1=""; sub(/^ /, ""); print}'; }
+w-strip-first() { awk '{$1=""; sub(/^ /, ""); print}'; }
