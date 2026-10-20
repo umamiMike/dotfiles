@@ -1,10 +1,8 @@
 #!/bin/sh
 command -v lsd &>/dev/null && alias ls='lsd'
 # alias ls='ls -lAGh'
-alias h-alias-list="alias | fzf"    # fuzzy list of all aliases
-alias w-clc="fc -ln -1 | awk '{\$1=\$1}1' | xclip -selection clipboard" #TODO: what is this?
+alias alias-list="alias | fzf"    # fuzzy list of all aliases
 alias w-calc='bc -l'
-
 
 # docker ========================================================================================
 if command docker &> /dev/null
@@ -16,29 +14,20 @@ then
   alias dps="docker ps"         # docker ps
   alias dcdu="docker compose down && docker compose up -d && docker compose logs -f"
 fi
-alias w-du='du -hcks * | sort -rn | head'    # disk usage of cwd entries, largest first
-alias f-cat='ff="$(fzf | xargs cat )"; echo "$ff" | fzf'    # pick a file, cat it, fzf the output
 
+alias largest-dirs='du -hcks * | sort -rn | head'    # disk usage of cwd entries, largest first
 
 # use git.exe when cwd is in the Windows domain (drive path or non-WSL UNC), else the Linux git
-git() {
-  local winpath
-  winpath=$(wslpath -w "$PWD" 2>/dev/null)
-  case "$winpath" in
-    '\\wsl.localhost\'* | '\\wsl$\'* | '') command git "$@" ;;
-    *) git.exe "$@" ;;
-  esac
-}
 
 alias ga='git add'                # git add
-
-alias gig='git add .gitignore && git commit -m "ignore"'    # add .gitignore and commit as "ignore"
+alias g-ignore='git add .gitignore && git commit -m "ignore"'    # add .gitignore and commit as "ignore"
 alias gb='git branch'             # git branch
 alias gc='git checkout'           # git checkout
 alias gcb='git checkout -b'       # git checkout new branch
 alias gca='git commit --amend'    # git commit --amend
 alias gcme='git commit -m '       # git commit -m
 alias gd='git diff'               # git diff
+alias gdt='git difftool'               # git diff
 alias gdh='git diff HEAD~1'       # diff the last commit
 alias gf="git fetch"
 alias gfo="git fetch origin"
@@ -47,13 +36,83 @@ alias gboth="git ls-files -u"
 alias gu="git ls-files -u | cut -f 2 | sort -u"
 alias gdno='git diff --name-only'                     # git diff, name-only
 alias gdnos='git diff --name-only --staged'            # staged files, name-only
-alias gano='git status --porcelain | cut -c4-'        # all changed: staged + unstaged + untracked
+alias g-files='git status --porcelain | cut -c4-'        # all changed: staged + unstaged + untracked
 alias gr="git rebase"
 alias gra="git rebase --abort"
 alias grc="git rebase --continue"
 alias gw='git worktree'
 alias gwl='git worktree list'
 alias gwm='git worktree move'
+
+alias g-logpretty='git log  --pretty="%h%x09%an%x09%ad%x09%s" --date=short'
+alias g-log-graph="git log --all --decorate --oneline  --graph"
+
+git-story ()
+{
+    git log --pretty=format:"%ad | %an |  %s" --date=short --reverse ${1}..HEAD
+}
+
+gf-checkout ()
+{
+    REPO="${1}"
+    BRANCH="${2}"
+
+    git fetch ${REPO} ${BRANCH} && git checkout ${BRANCH}
+}
+
+alias  gpub='git pull origin $(git branch --show-current)'  # git push the current branch
+
+# date of the most recent Monday before today (YYYY-MM-DD), on GNU (Linux/WSL) or BSD (macOS) date
+_last_monday() {
+	if date --version >/dev/null 2>&1; then
+		date -d last-monday +%Y-%m-%d
+	else
+		date -v -1d -v -mon +%Y-%m-%d
+	fi
+}
+
+greport() {
+	while  [[ $# -gt 0 ]]; do
+		case "$1" in
+			-d|--daily)
+				oldest=$(git log --since="yesterday" --pretty=format:"%H" | tail -n 1)
+
+				git log --since="yesterday" --pretty=format:"%s" --reverse
+
+				echo " "
+				git diff  HEAD $oldest --stat
+
+				shift 1
+				;;
+			-w|--weekly)
+				last_monday=$(_last_monday)
+
+				oldest=$(git log --since="$last_monday" --pretty=format:"%H" | tail -n 1)
+
+				echo "commits in the last week"
+				echo  " "
+				git log --since="$last_monday" --pretty=format:"%s" --reverse
+				echo " "
+				git diff  HEAD $oldest --stat
+				shift 1
+				;;
+			-c|--csv)
+				git log --pretty=format:"%as,%cn,%s"
+				shift 1
+				;;
+			-h|--help)
+				echo " -c for csv, -w for weekly, -d for daily"
+				shift 1
+				;;
+
+			*)
+				git log --pretty=format:"%as     %cn     %s"
+				shift 1
+				;;
+		esac
+
+	done
+}
 
 gwcd() {
 	local line target
@@ -62,8 +121,8 @@ gwcd() {
 	[ -n "$target" ] && cd "$target"
 }
 
-alias n-gsno='nvim $(gsno | fzf)'     # open staged files
-alias n-gano='nvim $(gano | fzf)'     # open any changed/untracked file
+alias n-gsno='nvim $(gdnos | fzf)'     # open staged files
+alias n-gano='nvim $(g-files | fzf)'     # open any changed/untracked file
 # remind what aliases and functions do
 h-aliases() {
   {
@@ -118,7 +177,7 @@ if [ -n "$ZSH_VERSION" ]; then
     compdef "_gitcomp_${alias_name}" "${alias_name}"
   }
   _make_git_alias_completion ga      add
-  _make_git_alias_completion gig     commit
+  _make_git_alias_completion g-ignore commit
   _make_git_alias_completion gb      branch
   _make_git_alias_completion gc      checkout
   _make_git_alias_completion gcb     checkout
@@ -158,50 +217,22 @@ fi
 
 # alias hh='cat ~/.bash_history | sort | uniq | fzf'    # search bash history with fzf
 alias w-cloud-ls="gsutil ls | fzf | xargs gsutil ls "    # browse gsutil ls output, then list selection
-#
-#
 # usage > f-preview | xargs cat >> somefile.txt  will echo every selected file to a single text file
-alias f-preview="fzf --preview='less {}' --bind shift-up:preview-page-up,shift-down:preview-page-down"    # fzf with a preview pane
+alias preview="fzf --preview='less {}' --bind shift-up:preview-page-up,shift-down:preview-page-down"    # fzf with a preview pane
 alias f-files="rg --files | rg "    # list files then filter with ripgrep
-alias w-source-aliases="source ~/.aliases"    # source aliases file
+alias source-aliases="source ~/.aliases"    # source aliases file
 
-alias n-sudo="sudo /home/mike/.nix-profile/bin/nvim"    # run nvim as sudo
+alias sudo-nvim="sudo ~/.nix-profile/bin/nvim"    # run nvim as sudo
 alias w-updateshell="nvim ~/.aliases && source ~/.zshrc"    # edit aliases then reload zshrc
 alias nix-p="nix profile"
 alias nix-dev="nix develop -c zsh"
 
 
-# make a dir and cd into it
-w-mkdo () {
-  mkdir $1
-  cd $1
-}
-
-# look up a cheat.sh page for the given topic
 h-cheat () {
   echo "${*}"
   curl -s "https://cheat.sh/${*}?T" | cat
 }
 # create and open a new dated hugo post
-j-post () {
-cd $mob/projects
-logts=$(date +"%Y%m%d")
-hugo new "${1}${logts}.md" &> /dev/null
-nvim content/"${1}${logts}.md"
-cd -
-}
-
-# open project-hub in nvim, filtered by pattern
-j-projects () {
-  cd $HOME/repos/project-hub/
-  nvim -c ":FindFiles ${*}"
-  cd -
-}
-
-# I liked it in elixir so I made a little convenience function for help
-h-help () {
-  $1 --help | bat
-}
 
 # print $PATH, one entry per line
 w-paths () {
@@ -209,8 +240,8 @@ w-paths () {
 }
 
 # make a temporary json file
-w-tjson() { 
-mktemp --suffix ".json" 
+mktemp-json() { 
+mktemp -t ".json" 
 }
 
 
@@ -234,8 +265,8 @@ gdfancy () {
 
 alias mux="tmuxinator"    # tmuxinator
 compdef mux=tmuxinator
-alias mux-edit="nvim $bf/tmux.conf"    # edit tmux config
-alias mux-reload="tmux source-file $bf/tmux.conf"    # reload tmux config
+alias edit-tmux="nvim ~/.config/tmux/tmux.conf"    # edit tmux config
+alias reload-tmux="tmux source-file ~/.config/tmux/tmux.conf"    # reload tmux config
 
 mux-kill() { tmux ls -F "#S" | fzf -m | xargs -n 1 tmux kill-session -t; }
 
@@ -248,8 +279,8 @@ function ex-test() {
   fswatch -o -r --event=Created --event=Updated lib test | eval $cmd
 }
 
-alias ex-watch="fswatch -o -r --event=Created --event=Updated lib test"    # watch lib/test for file changes
 # elixir related
+alias ex-watch="fswatch -o -r --event=Created --event=Updated lib test"    # watch lib/test for file changes
 
 # dealing with overloaded printout
 # feeds the test in to a log file 
@@ -262,7 +293,6 @@ function ex-testhead () {
 }
 # various =============================================================
 #
-
 
 # open todo.md in cwd (or fd-found todo.md)
 n-todo() {
@@ -290,8 +320,7 @@ n-files () {
 
     }
 
-# using ripgrep combined with preview
-# find-in-file - usage: f-in <searchTerm>
+
 f-in () {
   if [ ! "$#" -gt 0 ]; then echo "Need a string to search for!"; return 1; fi
   rg --files-with-matches --no-messages "$1" | fzf --preview "highlight -O ansi -l {} 2> /dev/null | rg --colors 'match:bg:yellow' --ignore-case --pretty --context 10 '$1' || rg --ignore-case --pretty --context 10 '$1' {}"
@@ -308,7 +337,7 @@ f-in-all() {
 }
 
 # run the given command and add its output to copyq
-w-copyq-to () {
+copyq-to () {
 copyq add --  "$(${*})"
 }
 
@@ -366,45 +395,35 @@ h-alias-file () {
 }
 
 # edit aliases file in nvim, then re-source it
-w-edit-aliases () {
+edit-aliases () {
   nvim ~/.aliases
   source ~/.aliases
 }
 
 # open a file in the personal journal repo
-j-open () {
+open-journal () {
   cd "$HOME/personal-journal/personal-journal"
   nvim "$HOME/personal-journal/personal-journal/${1}"
   cd -
 }
 
 # google search restricted to reddit.com
-f-reddit () {
-  firefox "https://www.google.com/search?q=${1}+site%3Areddit.com"
+search-reddit () {
+  open "https://www.google.com/search?q=${1}+site%3Areddit.com"
 
 }
 
-# run a local ollama model on the prompt, log output to markdown
-w-ollama () {
-	message="${*}"
-  ollama run hf.co/MaziyarPanahi/Qwen3-0.6B-GGUF:Q6_K  "${message}"
-}
-
-# render a file with glow
-w-glow () {
-	cat "${1}" | glow
-}
-# corpus ======================================================================================
-# corpus  wilding journal ======================================================================================
-
-
-n-grep() {
+n-live-grep() {
   if [ -z "$1" ]; then
     nvim -c "lua vim.schedule(function() vim.cmd('Telescope live_grep') end)"
   else
     nvim -c "lua vim.schedule(function() require('telescope.builtin').live_grep({default_text='$1'}) end)"
   fi
 }
+# corpus ======================================================================================
+# corpus  wilding journal ======================================================================================
+
+
 
 # live-grep the personal journal tech notes in nvim
 h-notes () {
@@ -419,85 +438,8 @@ cd ~/personal-journal/personal-journal/tech && nvim -c "lua require('telescope.b
 # convert markdown to pdf and open it
 w-pdf() { md2pdf $1; open "$(echo $1 | sed 's/\.md/\.pdf/g')"; }
 
-
-
-# function gaa() {
-# 		git add $(git status -s | cut -d' ' -f3 | fzf -m)
-# }
-# open this repo's Rocket Chat channel in the browser
-	#
-w-refuge() {
-  local repo="${1:-$(basename $(git rev-parse --show-toplevel 2>/dev/null))}"
-  open "https://dev.rocketchat.app/refuge/${repo}" &> /dev/null ||  explorer.exe "https://dev.rocketchat.app/refuge/${repo}"
-}
-
-
 # follow a file written by a Windows process (tail -f on /mnt goes quiet for those): wtail <file> [lines]
 w-tail() { powershell.exe -NoProfile -Command "Get-Content -Wait -Tail ${2:-20} '$(wslpath -w "$1")'"; }
-
-# ============== git (moved from ~/.refuge.env)
-alias gco="git commit"
-alias gdt="git difftool"
-alias glp='git log  --pretty="%h%x09%an%x09%ad%x09%s" --date=short'
-alias gdog="git log --all --decorate --oneline  --graph"
-
-gstory ()
-{
-    git log --pretty=format:"%ad | %an |  %s" --date=short --reverse ${1}..HEAD
-}
-
-gfetchout ()
-{
-    REPO="${1}"
-    BRANCH="${2}"
-    git fetch ${REPO} ${BRANCH} && git checkout ${BRANCH}
-}
-
-greport() {
-	while  [[ $# -gt 0 ]]; do
-		case "$1" in
-			-d|--daily)
-				oldest=$(git log --since="yesterday" --pretty=format:"%H" | tail -n 1)
-
-				git log --since="yesterday" --pretty=format:"%s" --reverse
-
-				echo " "
-				git diff  HEAD $oldest --stat
-
-				shift 1
-				;;
-			-w|--weekly)
-				last_monday=$(date -d last-monday +%Y-%m-%d)
-
-				oldest=$(git log --since="$last_monday" --pretty=format:"%H" | tail -n 1)
-
-				echo "commits in the last week"
-				echo  " "
-				git log --since="$last_monday" --pretty=format:"%s" --reverse
-				echo " "
-				git diff  HEAD $oldest --stat
-				shift 1
-				;;
-			-c|--csv)
-				git log --pretty=format:"%as,%cn,%s"
-				shift 1
-				;;
-			-h|--help)
-				echo " -c for csv, -w for weekly, -d for daily"
-				shift 1
-				;;
-
-			*)
-				git log --pretty=format:"%as     %cn     %s"
-				shift 1
-				;;
-		esac
-
-	done
-}
-
-# jump to the root of the repo you are in
-alias groot='cd $(git rev-parse --show-toplevel)'
 
 # ============== misc (moved from ~/.refuge.env)
 export FZF_DEFAULT_COMMAND='rg --files'
