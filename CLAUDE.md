@@ -56,7 +56,7 @@ Lua formatter: `stylua` (2-space indent, 160-col, single quotes — see `.stylua
 
 ## Shell
 
-`zsh/.zshrc` sources `~/.aliases` (at `aliases/.aliases`). Aliases include short git wrappers (`gs`, `ga`, `gd`, `gl`, etc.), fzf-powered file pickers (`op`, `fif`, `Files`), and Elixir helpers (`mixtest` with fswatch, `mixtesthead`). NVM is lazy-loaded; pyenv is initialized inline.
+`zsh/.zshrc` sources `~/.aliases` (at `aliases/.aliases`). Aliases include short git wrappers (`gs`, `ga`, `gd`, `gl`, etc.), fzf-powered file pickers (`f-preview`, `f-in`, `n-files`), and Elixir helpers (`ex-test` with fswatch, `ex-testhead`). NVM is lazy-loaded; pyenv is initialized inline.
 
 ## Tmux
 
