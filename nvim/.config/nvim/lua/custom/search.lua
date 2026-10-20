@@ -23,7 +23,24 @@ M.telescope = { -- Fuzzy Finder (files, lsp, etc)
     },
   },
   config = function()
+    -- <C-q>: send tab-selected entries to quickfix, or all results if none are selected
+    local send_to_qf = function(prompt_bufnr)
+      local actions = require 'telescope.actions'
+      local picker = require('telescope.actions.state').get_current_picker(prompt_bufnr)
+      if #picker:get_multi_selection() > 0 then
+        actions.send_selected_to_qflist(prompt_bufnr)
+      else
+        actions.send_to_qflist(prompt_bufnr)
+      end
+      actions.open_qflist(prompt_bufnr)
+    end
     require('telescope').setup {
+      defaults = {
+        mappings = {
+          i = { ['<C-q>'] = send_to_qf },
+          n = { ['<C-q>'] = send_to_qf },
+        },
+      },
       extensions = {
         ['ui-select'] = {
           require('telescope.themes').get_ivy(),
