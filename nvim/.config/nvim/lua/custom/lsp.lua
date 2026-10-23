@@ -189,6 +189,30 @@ M.lspconfig = {
     end
   end,
 }
+vim.lsp.config('codebook', {
+  filetypes = {
+    'c',
+    'css',
+    'gitcommit',
+    'go',
+    'html',
+    'java',
+    'javascript',
+    'javascriptreact',
+    'lua',
+    'markdown',
+    'php',
+    'python',
+    'ruby',
+    'rust',
+    'swift',
+    'toml',
+    'text',
+    'typescript',
+    'typescriptreact',
+    'zig',
+  },
+})
 
 M.conform = { -- Autoformat
   'stevearc/conform.nvim',
