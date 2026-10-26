@@ -33,6 +33,8 @@
 |-----|--------|
 | `prefix + r` | Reload tmux config |
 | `prefix + h` | Toggle status bar |
+| `prefix + X` | Pick a session from the list and kill it |
+| `prefix + K` | Show all prefix key bindings (including ones without notes) |
 | `prefix + N` | Re-apply auto window name (repo [branch]) |
 
 ### Copy Mode (vi)
