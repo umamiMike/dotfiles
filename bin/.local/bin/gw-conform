@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Move every linked worktree of the current repo to <repo parent>/worktrees/<repo>/<branch>.
+# Dry run by default; pass --apply to perform the moves.
+set -euo pipefail
+
+apply=0
+case "${1:-}" in
+	--apply) apply=1 ;;
+	"") ;;
+	-h|--help)
+		echo "usage: gw-conform [--apply]"
+		echo "  Moves linked worktrees to <repo parent>/worktrees/<repo>/<branch> (slashes become dashes)."
+		echo "  Dry run unless --apply is given."
+		exit 0
+		;;
+	*) echo "unknown argument: $1" >&2; exit 2 ;;
+esac
+
+common=$(git rev-parse --path-format=absolute --git-common-dir)
+main=$(dirname "$common")
+repo=$(basename "$main")
+root="$(dirname "$main")/worktrees/$repo"
+
+path="" branch="" locked=0 detached=0
+
+handle() {
+	[ -z "$path" ] && return
+	local name target
+	if [ "$path" = "$main" ]; then
+		echo "skip   $path (main checkout)"
+	elif [ "$locked" = 1 ]; then
+		echo "skip   $path (locked)"
+	elif [ "$detached" = 1 ] || [ -z "$branch" ]; then
+		echo "skip   $path (detached HEAD)"
+	else
+		name=${branch//\//-}
+		target="$root/$name"
+		if [ "$path" = "$target" ]; then
+			echo "ok     $path"
+		elif [ -e "$target" ]; then
+			echo "skip   $path (target exists: $target)"
+		else
+			echo "move   $path -> $target"
+			if [ "$apply" = 1 ]; then
+				mkdir -p "$root"
+				git worktree move "$path" "$target"
+			fi
+		fi
+	fi
+}
+
+while IFS= read -r line || [ -n "$line" ]; do
+	case "$line" in
+		"worktree "*) path=${line#worktree }; branch=""; locked=0; detached=0 ;;
+		"branch "*) branch=${line#branch refs/heads/} ;;
+		detached) detached=1 ;;
+		locked*) locked=1 ;;
+		"") handle; path="" ;;
+	esac
+done < <(git worktree list --porcelain; echo)
+
+[ "$apply" = 1 ] || echo "(dry run, pass --apply to move)"

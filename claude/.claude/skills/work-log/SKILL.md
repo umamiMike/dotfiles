@@ -1,0 +1,56 @@
+---
+name: work-log
+description: Keep the daily work log in the dev_docs vault across every repo, and build the weekly log from it. After a commit or any piece of work in any repo, add a line to today's daily note under "Work log". Load after a commit, when work with no commit is worth logging (a meeting, a plan, an issue), or when asked for a daily or weekly log.
+---
+
+# Work log
+
+The user's daily work log is the `## Work log` block of the day's note in the dev_docs vault, `/mnt/c/Users/mikew/repos/dev_docs/daily-journal/YYYY-MM-DD.md`. Work in any repo, not only Comfy Refuge, goes there, so one note shows the whole day. The weekly log is built from the daily notes.
+
+## Rules
+
+- **Edit the vault only. Never commit in it.** A sync tool commits it.
+- **Only touch the `## Work log` block.** The rest of a daily note is the user's own writing. Create the note with just the block when the day's note is missing.
+- No em-dashes. Links are standard Markdown, relative to `daily-journal/` (so `../apps/<app>/changelog/<slug>.md`).
+- Say what is built and what was seen working. Never write "works" for something only tested in code.
+
+## After a commit, or other work worth keeping
+
+1. Find the repo in `dev_docs/work-log-repos.md`. It gives the heading to use and the vault app folder. A repo that is not there: ask the user for the heading and the folder (or "none"), then add it to that note.
+2. Add a line under the repo's `### <heading>` in today's block, creating the heading and the block if they are missing:
+
+```
+## Work log
+
+### comfy-refuge (app)
+
+- A user can see a release tag in the version badge (4c12434) - [detail](../apps/comfy-refuge/changelog/app-version-badge-tag.md)
+```
+
+   The text is the commit's title, the capability in the commit-message style. The parentheses hold the short commit hash, or are left out for work with no commit. The detail link is there only when a detail entry exists.
+3. If the repo has a vault app folder with a changelog, also follow the `dev-docs-update` skill (the entry file, the changelog link, the requirement files). The work log line is the index, and the changelog entry is the detail.
+4. Work with no commit (a meeting, a plan, a requirement logged) goes under `### Planning`, or the repo's heading if it belongs to one.
+   The Gitea issues the user creates go under `### Issues created`, one line each. Run `python3 ~/.claude/skills/work-log/issues.py` (or `--date YYYY-MM-DD`). It is read-only on Gitea, asks for the issues created by the signed-in account, adds the lines to that day's block, and can be run again without adding twice.
+5. Do not add the same line twice. Check the block first, by the commit hash or the title.
+
+## Weekly log
+
+The user meets on Wednesdays to talk about pipeline work, so the log runs from one Wednesday meeting to the next. A period is the seven days Thursday to Wednesday, ending on the Wednesday meeting, so a Wednesday's own work is in the log that ends on it. When asked for the weekly log, or before a Wednesday meeting, run:
+
+```
+python3 ~/.claude/skills/work-log/weekly.py                      # the period ending on the next Wednesday (today, if it is one)
+python3 ~/.claude/skills/work-log/weekly.py --date 2026-10-28    # the period that day is in
+python3 ~/.claude/skills/work-log/weekly.py --since 2026-10-21   # everything from that day to the end of the period, in one file
+```
+
+It writes `dev_docs/worklogs/YYYY-MM-DD.md`, named for the Wednesday it ends on (a `--since` file is `<since>_to_<end>.md`), grouped by repo and then by day, from the daily notes' blocks. It only reads the daily notes. Say where it wrote the file, and that it is edited only, not committed.
+
+## Backfilling from a changelog
+
+To fill past days from a per-app changelog (`apps/<app>/changelog.md`), run `python3 ~/.claude/skills/work-log/backfill.py apps/<app>`. It adds each dated entry to that day's block, with the commit read from the entry file, makes a note that is missing with just the block, never touches text outside the block, and skips a line whose link is already there, so it can be run again.
+
+## Never
+
+- Rewrite a daily note outside the `## Work log` block.
+- Put credentials, tokens or personal data in a line.
+- A `Co-Authored-By` trailer or a line crediting Claude.

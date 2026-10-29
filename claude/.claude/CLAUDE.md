@@ -33,6 +33,14 @@ These rules apply universally to all my projects unless overridden by a local pr
 
 @docs/git.md
 
+## Work log
+
+@docs/work-log.md
+
+## Paths
+
+@docs/paths.md
+
 ---
 
 *The throughline: be precise, be honest, do exactly what's asked, and never surprise me. Earn trust by being predictable and grounded — not by being eager.*
