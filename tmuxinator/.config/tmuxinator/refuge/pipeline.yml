@@ -28,8 +28,8 @@ root: ~/repos/refuge/Pipeline
 
 # Runs in each window and pane before window/pane specific commands. Useful for setting up interpreter versions.
 pre_window:
-  - export refugepipeline="/Users/mikew/repos/refuge/apps/Pipeline"
-  - export PYTHONPATH=$PYTHONPATH:${refugepipeline}/Python
+  # - export refugepipeline="/Users/mikew/repos/refuge/apps/Pipeline"
+  # - export PYTHONPATH=$PYTHONPATH:${refugepipeline}/Python
 
 # Pass command line options to tmux. Useful for specifying a different tmux.conf.
 # tmux_options: -f ~/.tmux.mac.conf

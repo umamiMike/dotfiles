@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Weekly zip snapshot of the pipeline's seed files.
+
+    seedfiles-snapshot                       # zip the seed files into the snapshots folder, then prune
+    seedfiles-snapshot --dry-run             # say what it would do, write nothing
+    seedfiles-snapshot --keep 12 --source DIR --dest DIR
+
+Zips SOURCE (read only) into DEST as seedfiles_YYYY-MM-DD.zip. The zip is written as a .partial file and renamed when it is
+complete, so a failed run never leaves a half zip that looks whole. It does nothing when DEST already has a zip from the same
+ISO week, leaves out Thumbs.db, and keeps the newest KEEP zips. DEST's parent folder must exist (only the last folder is
+made), and an empty or missing SOURCE is an error, never a zip of nothing. Run from cron, which logs to the file below.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import os
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+SOURCE = Path("/skynet/Pipeline/seedfiles")
+DEST = Path("/skynet/Shared_Cloud_Assets/snapshots/seedfiles")
+KEEP = 8
+EXCLUDE = {"thumbs.db"}
+LOG = Path.home() / ".local" / "state" / "seedfiles-snapshot.log"
+NAME = re.compile(r"^seedfiles_(\d{4}-\d{2}-\d{2})\.zip$")
+
+
+def log(message: str) -> None:
+    line = f"{dt.datetime.now():%Y-%m-%d %H:%M:%S} {message}"
+    print(line)
+    try:
+        LOG.parent.mkdir(parents=True, exist_ok=True)
+        with LOG.open("a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+    except OSError:
+        pass
+
+
+def snapshot_name(day: dt.date) -> str:
+    return f"seedfiles_{day.isoformat()}.zip"
+
+
+def snapshots(dest: Path) -> list[tuple[dt.date, Path]]:
+    """The snapshot zips in `dest`, oldest first, as (date in the name, path). Other files are ignored."""
+    found = []
+    if dest.is_dir():
+        for entry in dest.iterdir():
+            match = NAME.match(entry.name)
+            if match and entry.is_file():
+                found.append((dt.date.fromisoformat(match.group(1)), entry))
+    return sorted(found)
+
+
+def has_one_this_week(dest: Path, day: dt.date) -> bool:
+    return any(made.isocalendar()[:2] == day.isocalendar()[:2] for made, _ in snapshots(dest))
+
+
+def files_to_zip(source: Path) -> list[tuple[Path, str]]:
+    """(file, name inside the zip) for every file under `source` except the excluded names, in path order."""
+    return [(path, path.relative_to(source).as_posix()) for path in sorted(source.rglob("*"))
+            if path.is_file() and path.name.lower() not in EXCLUDE]
+
+
+def make_zip(files: list[tuple[Path, str]], target: Path) -> None:
+    """Write the zip to `target` through a .partial file, renamed only when it is complete."""
+    partial = target.with_name(target.name + ".partial")
+    try:
+        with zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as archive:
+            for path, name in files:
+                archive.write(path, name)
+        os.replace(partial, target)
+    except BaseException:
+        partial.unlink(missing_ok=True)
+        raise
+
+
+def prune(dest: Path, keep: int) -> list[Path]:
+    """Delete all but the newest `keep` snapshot zips; returns the ones deleted."""
+    old = [path for _, path in snapshots(dest)][:-keep] if keep > 0 else []
+    for path in old:
+        path.unlink()
+    return old
+
+
+def run(source: Path, dest: Path, keep: int, today: dt.date, dry_run: bool = False) -> int:
+    if not source.is_dir():
+        log(f"ERROR: the source {source} is not a folder, so nothing was zipped")
+        return 1
+    files = files_to_zip(source)
+    if not files:
+        log(f"ERROR: the source {source} has no files, so nothing was zipped")
+        return 1
+    if not dest.parent.is_dir():
+        log(f"ERROR: {dest.parent} does not exist, so nothing was written (only {dest.name} is made)")
+        return 1
+    if has_one_this_week(dest, today):
+        log(f"skipped: {dest} already has a snapshot from this week")
+        return 0
+    target = dest / snapshot_name(today)
+    if dry_run:
+        log(f"dry run: would zip {len(files)} file(s) from {source} to {target}, keeping {keep}")
+        return 0
+    dest.mkdir(exist_ok=True)
+    for stale in dest.glob("*.zip.partial"):
+        stale.unlink(missing_ok=True)
+    try:
+        make_zip(files, target)
+    except OSError as error:
+        log(f"ERROR: could not write {target}: {error}")
+        return 1
+    log(f"wrote {target} ({target.stat().st_size / 1e9:.2f} GB, {len(files)} file(s))")
+    for gone in prune(dest, keep):
+        log(f"pruned {gone.name}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--source", type=Path, default=SOURCE)
+    parser.add_argument("--dest", type=Path, default=DEST)
+    parser.add_argument("--keep", type=int, default=KEEP)
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+    return run(args.source, args.dest, args.keep, dt.date.today(), args.dry_run)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

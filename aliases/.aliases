@@ -121,6 +121,43 @@ gwcd() {
 	[ -n "$target" ] && cd "$target"
 }
 
+# add a worktree for a branch at <repo parent>/worktrees/<repo>/<branch> and cd into it (-b creates a new branch)
+gwadd() {
+	local create=0 branch common main dest remotes existing
+	if [ "$1" = "-b" ]; then create=1; shift; fi
+	branch=$1
+	[ -z "$branch" ] && { echo "usage: gwadd [-b] <branch>" >&2; return 2; }
+
+	common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
+	main=$(dirname "$common")
+	dest="$(dirname "$main")/worktrees/$(basename "$main")/${branch//\//-}"
+
+	existing=$(git worktree list --porcelain | awk -v b="refs/heads/$branch" '/^worktree /{p=substr($0,10)} $0=="branch " b {print p}')
+	if [ -n "$existing" ]; then
+		echo "$branch is already checked out at $existing" >&2
+		return 1
+	fi
+	if [ -e "$dest" ]; then
+		echo "target exists: $dest" >&2
+		return 1
+	fi
+
+	mkdir -p "$(dirname "$dest")"
+	if [ "$create" = 1 ]; then
+		git worktree add -b "$branch" "$dest" || return 1
+	elif git show-ref --verify --quiet "refs/heads/$branch"; then
+		git worktree add "$dest" "$branch" || return 1
+	else
+		remotes=$(git for-each-ref --format='%(refname:strip=2)' "refs/remotes/*/$branch" | grep -v '/HEAD$')
+		case $(echo "$remotes" | grep -c .) in
+			0) echo "no local or remote branch '$branch' (use -b to create it)" >&2; return 1 ;;
+			1) git worktree add --track -b "$branch" "$dest" "$remotes" || return 1 ;;
+			*) echo "multiple remotes have '$branch':" >&2; echo "$remotes" >&2; return 1 ;;
+		esac
+	fi
+	cd "$dest"
+}
+
 alias n-gsno='nvim $(gdnos | fzf)'     # open staged files
 alias n-gano='nvim $(g-files | fzf)'     # open any changed/untracked file
 # remind what aliases and functions do
