@@ -95,11 +95,11 @@ bindkey "^P" up-line-or-search
 # Compilation flags
 # export ARCHFLAGS="-arch $(uname -m)"
 
-if [ -e '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh' ]; then
+if [ -z "$IN_NIX_SHELL" ] && [ -e '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh' ]; then
   . '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh'
 fi
 
-if [ -e "$HOME/.nix-profile/etc/profile.d/nix.sh" ]; then
+if [ -z "$IN_NIX_SHELL" ] && [ -e "$HOME/.nix-profile/etc/profile.d/nix.sh" ]; then
   . "$HOME/.nix-profile/etc/profile.d/nix.sh"
 fi
 
