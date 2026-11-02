@@ -13,6 +13,7 @@ The user's daily work log is the `## Work log` block of the day's note in the de
 - **Only touch the `## Work log` block.** The rest of a daily note is the user's own writing. Create the note with just the block when the day's note is missing.
 - No em-dashes. Links are standard Markdown, relative to `daily-journal/` (so `../apps/<app>/changelog/<slug>.md`).
 - Say what is built and what was seen working. Never write "works" for something only tested in code.
+- Keep each line short: the capability, the commit hash, and the detail link. No branch names, rebase or push state, test methods, or lists of what was and was not run. A line that needs more than that belongs in the changelog entry or the detail file.
 
 ## After a commit, or other work worth keeping
 
@@ -27,7 +28,7 @@ The user's daily work log is the `## Work log` block of the day's note in the de
 - A user can see a release tag in the version badge (4c12434) - [detail](../apps/comfy-refuge/changelog/app-version-badge-tag.md)
 ```
 
-   The text is the commit's title, the capability in the commit-message style. The parentheses hold the short commit hash, or are left out for work with no commit. The detail link is there only when a detail entry exists.
+   The text is the commit's title, the capability in the commit-message style. The parentheses hold only the short commit hash, and the PR number once it is merged (`2b0f4523, #1087`), or are left out for work with no commit. Nothing else goes in them. The detail link is there only when a detail entry exists.
 3. If the repo has a vault app folder with a changelog, also follow the `dev-docs-update` skill (the entry file, the changelog link, the requirement files). The work log line is the index, and the changelog entry is the detail.
 4. Work with no commit (a meeting, a plan, a requirement logged) goes under `### Planning`, or the repo's heading if it belongs to one.
    The Gitea issues the user creates go under `### Issues created`, one line each. Run `python3 ~/.claude/skills/work-log/issues.py` (or `--date YYYY-MM-DD`). It is read-only on Gitea, asks for the issues created by the signed-in account, adds the lines to that day's block, and can be run again without adding twice.
