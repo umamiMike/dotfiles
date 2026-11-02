@@ -38,7 +38,6 @@ M.gitsigns_keymaps = require 'kickstart.plugins.gitsigns' -- adds gitsigns recom
 M.whichkey_spec = {
   { '<leader>g', group = 'Git', mode = { 'n' } },
   { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
-  { '<leader>R', group = 'Repo', mode = { 'n' } },
 }
 
 ----- git keymaps
@@ -57,21 +56,51 @@ vim.keymap.set('n', '<leader>gca', ':Git commit --amend', { desc = 'Amend the co
 vim.keymap.set('n', '<leader>ga', ':Git add %<CR>', { desc = 'add current file' })
 
 ----- repo keymaps
-vim.keymap.set('n', '<leader>Ro', function()
-  local repo = vim.fn.fnamemodify(vim.fn.system('git rev-parse --show-toplevel'):gsub('\n', ''), ':t')
-  vim.fn.system('open https://dev.rocketchat.app/refuge/' .. repo)
-end, { desc = '[O]pen repo on Refuge' })
-vim.keymap.set('n', '<leader>Rl', function()
-  local root = vim.fn.system('git rev-parse --show-toplevel'):gsub('\n', '')
-  local repo = vim.fn.fnamemodify(root, ':t')
-  local commit = vim.fn.system('git rev-parse HEAD'):gsub('\n', '')
-  local filepath = vim.fn.expand('%:p'):gsub(root .. '/', '')
+local GITEA_HOST = 'https://dev.rocketchat.app'
+
+-- Returns 'org/repo' parsed from the origin remote, or nil.
+-- Handles git@host:org/repo.git, ssh://git@host:port/org/repo.git and https://host/org/repo.git
+local function remote_slug()
+  local remote = vim.trim(vim.fn.system 'git remote get-url origin')
+  if vim.v.shell_error ~= 0 or remote == '' then
+    return nil
+  end
+  remote = remote:gsub('%.git$', ''):gsub('/$', '')
+  local org, repo = remote:match '([^/:]+)/([^/:]+)$'
+  if not org then
+    return nil
+  end
+  return org .. '/' .. repo
+end
+
+-- Returns the Gitea URL for the current file and line, pinned to HEAD, or nil.
+local function line_url()
+  local slug = remote_slug()
+  if not slug then
+    vim.notify('No origin remote found', vim.log.levels.WARN)
+    return nil
+  end
+  local root = vim.trim(vim.fn.system 'git rev-parse --show-toplevel')
+  local commit = vim.trim(vim.fn.system 'git rev-parse HEAD')
+  local fullpath = vim.fn.expand '%:p'
+  local prefix = root .. '/'
+  local filepath = fullpath:sub(1, #prefix) == prefix and fullpath:sub(#prefix + 1) or fullpath
   local line = vim.fn.line '.'
-  local url = ('https://dev.rocketchat.app/refuge/%s/src/commit/%s/%s#L%d'):format(repo, commit, filepath, line)
-  local md = ('[%s:%d](%s)'):format(filepath, line, url)
-  vim.fn.setreg('+', md)
-  vim.fn.system('open ' .. url)
-  vim.notify('Copied: ' .. md)
-end, { desc = '[L]ink file+line on Refuge' })
+  return ('%s/%s/src/commit/%s/%s#L%d'):format(GITEA_HOST, slug, commit, filepath, line)
+end
+
+vim.keymap.set('n', '<leader>gr', function()
+  local url = line_url()
+  if url then
+    vim.fn.system('open ' .. url)
+  end
+end, { desc = 'open line on [R]emote' })
+vim.keymap.set('n', '<leader>gy', function()
+  local url = line_url()
+  if url then
+    vim.fn.setreg('+', url)
+    vim.notify('Copied: ' .. url)
+  end
+end, { desc = '[Y]ank remote line URL' })
 
 return M
