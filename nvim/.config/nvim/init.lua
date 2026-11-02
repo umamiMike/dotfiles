@@ -88,8 +88,10 @@ require('lazy').setup({
         'query',
         'vim',
         'vimdoc',
-	'haskell',
-        'elixir'
+	    'haskell',
+        'elixir',
+	    'json'
+
       }
 
       vim.api.nvim_create_autocmd('FileType', {
