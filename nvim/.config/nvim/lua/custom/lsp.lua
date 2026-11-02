@@ -66,53 +66,58 @@ M.lspconfig = {
             return
           end
           local params = { textDocument = vim.lsp.util.make_text_document_params(bufnr) }
-          client:request('textDocument/documentSymbol', params, vim.schedule_wrap(function(err, result)
-            if err or not result then
-              return
-            end
-            -- Servers return either nested DocumentSymbol[] or flat SymbolInformation[].
-            local positions = {}
-            local function collect(symbols)
-              for _, s in ipairs(symbols) do
-                local range = s.selectionRange or (s.location and s.location.range)
-                if range then
-                  table.insert(positions, { range.start.line + 1, range.start.character })
-                end
-                if s.children then
-                  collect(s.children)
+          client:request(
+            'textDocument/documentSymbol',
+            params,
+            vim.schedule_wrap(function(err, result)
+              if err or not result then
+                return
+              end
+              -- Servers return either nested DocumentSymbol[] or flat SymbolInformation[].
+              local positions = {}
+              local function collect(symbols)
+                for _, s in ipairs(symbols) do
+                  local range = s.selectionRange or (s.location and s.location.range)
+                  if range then
+                    table.insert(positions, { range.start.line + 1, range.start.character })
+                  end
+                  if s.children then
+                    collect(s.children)
+                  end
                 end
               end
-            end
-            collect(result)
-            table.sort(positions, function(a, b)
-              return a[1] < b[1] or (a[1] == b[1] and a[2] < b[2])
-            end)
+              collect(result)
+              table.sort(positions, function(a, b)
+                return a[1] < b[1] or (a[1] == b[1] and a[2] < b[2])
+              end)
 
-            local line = vim.api.nvim_win_get_cursor(0)[1]
-            local target
-            if direction > 0 then
-              for _, p in ipairs(positions) do
-                if p[1] > line then
-                  target = p
-                  break
+              local line = vim.api.nvim_win_get_cursor(0)[1]
+              local target
+              if direction > 0 then
+                for _, p in ipairs(positions) do
+                  if p[1] > line then
+                    target = p
+                    break
+                  end
+                end
+              else
+                for i = #positions, 1, -1 do
+                  if positions[i][1] < line then
+                    target = positions[i]
+                    break
+                  end
                 end
               end
-            else
-              for i = #positions, 1, -1 do
-                if positions[i][1] < line then
-                  target = positions[i]
-                  break
-                end
-              end
-            end
 
-            if target then
-              vim.cmd "normal! m'" -- so <C-o> jumps back
-              vim.api.nvim_win_set_cursor(0, target)
-            else
-              vim.notify('No more symbols', vim.log.levels.INFO)
-            end
-          end), bufnr)
+              if target then
+                vim.cmd "normal! m'" -- so <C-o> jumps back
+                vim.api.nvim_win_set_cursor(0, target)
+              else
+                vim.notify('No more symbols', vim.log.levels.INFO)
+              end
+            end),
+            bufnr
+          )
         end
 
         map(']]', function()
@@ -200,10 +205,11 @@ M.lspconfig = {
     local capabilities = require('blink.cmp').get_lsp_capabilities()
     local servers = {
       -- gopls = {},
-	  jsonls = {},
+      jsonls = {},
       ruff = {
         settings = {},
       },
+      taplo = {},
       pyright = {
         settings = {
           python = {
@@ -332,6 +338,7 @@ M.conform = { -- Autoformat
       cpp = { 'clang-format' },
       markdown = { 'prettierd', 'prettier', stop_after_first = true },
       json = { 'prettierd', 'prettier', stop_after_first = true },
+      toml = { ' taplo' },
       -- You can use 'stop_after_first' to run the first available formatter from the list
       -- javascript = { "prettierd", "prettier", stop_after_first = true },
     },
