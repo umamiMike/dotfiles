@@ -237,8 +237,18 @@ end, { desc = 'cprev' })
 
 vim.keymap.set('n', 'td', commands.toggle_buf, { desc = 'Toggle todo.md' })
 vim.api.nvim_create_user_command('OpenClaude', function()
-  vim.fn.system "tmux split-window -h 'claude'"
-end, { desc = 'Open Claude Code in tmux split' })
+  local dir = vim.fn.expand '%:p:h'
+  if dir == '' then
+    dir = vim.fn.getcwd()
+  end
+  local root = vim.fn.systemlist({ 'git', '-C', dir, 'rev-parse', '--show-toplevel' })[1]
+  if vim.v.shell_error ~= 0 or not root or root == '' then
+    root = dir
+  elseif root:match '^%a:' then
+    root = vim.fn.systemlist({ 'wslpath', '-u', root })[1]
+  end
+  vim.fn.system { 'tmux', 'split-window', '-h', '-c', root, 'claude' }
+end, { desc = 'Open Claude Code in tmux split at the buffer repo root' })
 
 vim.keymap.set('n', '<leader>ru', ':RunFile<cr>', { desc = 'run file' })
 vim.keymap.set(
