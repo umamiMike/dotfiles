@@ -236,9 +236,9 @@ vim.keymap.set('n', '<C-h>', function()
 end, { desc = 'cprev' })
 
 vim.keymap.set('n', 'td', commands.toggle_buf, { desc = 'Toggle todo.md' })
-vim.keymap.set('n', '<leader>o', function()
+vim.api.nvim_create_user_command('OpenClaude', function()
   vim.fn.system "tmux split-window -h 'claude'"
-end, { noremap = true, silent = true, desc = 'Open Claude Code in tmux split' })
+end, { desc = 'Open Claude Code in tmux split' })
 
 vim.keymap.set('n', '<leader>ru', ':RunFile<cr>', { desc = 'run file' })
 vim.keymap.set(

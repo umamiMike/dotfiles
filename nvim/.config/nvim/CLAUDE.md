@@ -55,7 +55,6 @@ Leader key is `<Space>`.
 | `<leader>f` | Format buffer |
 | `<leader>go` | Open fugitive in tab |
 | `<leader>ru` / `<F5>` | Run file (code_runner) |
-| `<leader>o` | Open Claude Code in tmux split |
 | `-` | Netrw file explorer |
 
 ## Notable Customizations
@@ -65,4 +64,5 @@ Leader key is `<Space>`.
 - `<leader>rv` / `<leader>rx` / `<leader>rh` — build C++ with g++ and run in tmux/split variants
 - `<leader>p` — insert a Python `print()` statement from word or visual selection
 - `:FindMarkdown`, `:FindBreakpoints`, `:CopyPythonComments` — custom commands in `lua/custom/commands.lua`
+- `:OpenClaude` — open Claude Code in a tmux split (defined in `init.lua`)
 - CodeCompanion configured with `external_command` adapter pointing to the Claude CLI

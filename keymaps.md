@@ -174,7 +174,6 @@
 | `Space tt` | n | Open todo.md in vertical split |
 | `Space te` | n | Open python examples directory |
 | `Space ew` | v | Extract selection to new file |
-| `Space cc` | n | Open Claude Code in tmux split |
 | `nn` | v | Narrow region (NrrwRgn) |
 
 ### Completion — blink.cmp (preset: `enter`)
