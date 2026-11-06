@@ -16,6 +16,7 @@ Applies to every commit written from now on. Do not rewrite history to match it.
 
 ## Title
 
+- Exception: a branch's first commit is titled with the plain name of the work; see "First commit on a new branch".
 - One line that says what can be done now. Write it the way a person would, and vary the wording from commit to commit. Do not use the same opener every time.
 - Pick any one of these shapes:
   - `Can now open the Task Manager from the Refuge menu`
@@ -71,7 +72,11 @@ Changelog: https://dev.rocketchat.app/refuge/Pipeline/src/branch/comfy-task-mana
 
 ## First commit on a new branch
 
-In any repo, the first commit of every new branch of work also lists the branch's files and documentation as links to that branch on the repo's host, so a reviewer can open them straight from the history (and, where the host fills a PR description from the commits, from the PR).
+In any repo, the first commit of every new branch of work is titled with the plain name of the work and lists the branch's files and documentation as links to that branch on the repo's host. Gitea opens a PR with that commit's title and message, so it is what a reviewer sees first.
+
+**Title:** the short, plain name of the feature or fix, what you would call the branch's work if asked. A few words, lowercase, no full stop, no prefix (`Bugfix:`, `Tests:`), no "Can now ...". It names the work, not this one commit: when the first commit is failing tests, the title still names the fix and the body says "failing tests". Example: `dedupe env vars on update`. Every later commit follows the Title rules above.
+
+**Links:**
 
 - Build each link from `git remote get-url origin` and the **branch name**, never a commit SHA, so it keeps showing the file as the branch moves on. Turn an SSH remote (`git@host:org/repo.git`) into `https://host/org/repo`, and drop the `.git`.
   - Gitea or Forgejo: `https://<host>/<org>/<repo>/src/branch/<branch>/<path>`
@@ -82,13 +87,13 @@ In any repo, the first commit of every new branch of work also lists the branch'
 - **Documentation:** the docs for the work: the changelog fragment first if the repo keeps one (see the changelog link rule above), then readmes, feature docs or specs. List them even when a later commit writes them, since a branch link opens once the file is pushed.
 - Add `Issue: #N` when the work has an issue.
 - These links replace the plain "See <paths>" line for that commit, and include the changelog link. Later commits keep plain paths.
-- If the first commit went in without the links and nothing is pushed, reword it. Once pushed, put the links in the PR description instead of rewriting history.
+- If the first commit went in without this title or the links and nothing is pushed, reword it. Once pushed, set the PR title to the plain name and put the links in the PR description instead of rewriting history.
 - A repo whose own `commit-message` skill says more about this (such as the Pipeline repo's) adds to these rules.
 
 ```
-Tests: the update adds to PATH without repeating entries (failing)
+dedupe env vars on update
 
-So a user's PATH keeps one copy of each entry however often the update runs.
+Failing tests first: a user's PATH should keep one copy of each entry however often the update runs.
 
 Files:
 - https://dev.rocketchat.app/refuge/Pipeline/src/branch/fix-user-path-duplicates/python/libraries/features/apply.py
