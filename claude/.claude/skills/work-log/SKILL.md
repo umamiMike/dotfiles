@@ -29,6 +29,29 @@ The user's daily work log is the `## Work log` block of the day's note in the de
 ```
 
    The text is the commit's title, the capability in the commit-message style. The parentheses hold only the short commit hash, and the PR number once it is merged (`2b0f4523, #1087`), or are left out for work with no commit. Nothing else goes in them. The detail link is there only when a detail entry exists.
+   **Pipeline tool sub-headings.** The `### Pipeline` repo holds many tools, so do your best to group its lines under a `#### <tool>` sub-heading, named as the user names the tool:
+
+   ```
+   ### Pipeline
+
+   #### Event Log Viewer
+
+   - The Event Log Viewer user list can now be searched by typing ([2b0f4523](https://dev.rocketchat.app/refuge/pipeline/commit/2b0f4523f4d9a3fc81b5d1e03ef120e65b36fa2b), #1087)
+
+   #### Update Local Pipeline
+
+   - Each finished sync shows its own toast ([e86108a7](https://dev.rocketchat.app/refuge/pipeline/commit/e86108a744142550ab3c69b9a77afc7b3ff6e972))
+
+   #### Task Navigator
+
+   - Max Task Navigator events log under dcc "max" again ([62d3ec19](https://dev.rocketchat.app/refuge/pipeline/commit/62d3ec19df773a9a6d69d001b76f1629a642cba4), #1089)
+   ```
+
+   - Take the tool from the commit's scope (`feat(TaskManager)`), the files it touched (`apps/TaskManager` is Task Navigator, `python/utilities/update_local_pipeline.py` and `python/libraries/features` are Update Local Pipeline, `apps/EventLogViewer`, `libraries/shared_event_log` and the viewer dialog are Event Log Viewer), or what the work was about.
+   - Reuse a sub-heading that is already in the note, and add a new one only when a tool has a line to put under it. Name a new tool the way the repo's folder or the user calls it.
+   - A line that fits no tool goes at the top of the repo's section, above its sub-headings.
+   - Other repos have one app each, so they get no sub-headings.
+   - `weekly.py` ignores `####` lines. The weekly log still groups by repo and day, and each bullet keeps its text.
 3. If the repo has a vault app folder with a changelog, also follow the `dev-docs-update` skill (the entry file, the changelog link, the requirement files). The work log line is the index, and the changelog entry is the detail.
 4. Work with no commit (a meeting, a plan, a requirement logged) goes under `### Planning`, or the repo's heading if it belongs to one.
    The Gitea issues the user creates go under `### Issues created`, one line each. Run `python3 ~/.claude/skills/work-log/issues.py` (or `--date YYYY-MM-DD`). It is read-only on Gitea, asks for the issues created by the signed-in account, adds the lines to that day's block, and can be run again without adding twice.

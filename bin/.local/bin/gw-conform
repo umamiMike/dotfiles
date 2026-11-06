@@ -10,6 +10,7 @@ case "${1:-}" in
 	-h|--help)
 		echo "usage: gw-conform [--apply]"
 		echo "  Moves linked worktrees to <repo parent>/worktrees/<repo>/<branch> (slashes become dashes)."
+		echo "  For the pipeline repo the path is <repo parent>/worktrees/<repo>/<branch>/Pipeline."
 		echo "  Dry run unless --apply is given."
 		exit 0
 		;;
@@ -35,6 +36,8 @@ handle() {
 	else
 		name=${branch//\//-}
 		target="$root/$name"
+		# Pipeline needs its worktree in a Pipeline subdirectory or its libraries break
+		[ "${repo,,}" = "pipeline" ] && target="$target/Pipeline"
 		if [ "$path" = "$target" ]; then
 			echo "ok     $path"
 		elif [ -e "$target" ]; then
@@ -42,7 +45,7 @@ handle() {
 		else
 			echo "move   $path -> $target"
 			if [ "$apply" = 1 ]; then
-				mkdir -p "$root"
+				mkdir -p "$(dirname "$target")"
 				git worktree move "$path" "$target"
 			fi
 		fi
