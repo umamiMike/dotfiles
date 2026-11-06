@@ -53,7 +53,7 @@ See apps/launcher/open_button.py
 - Brief and user focused. As few words as possible.
 - Leave one blank line after the title.
 - One short line on the purpose, from the user's side, stated positively. Vary the opener like a person would: "To allow a user to ...", "Now a user can ...", "So you can ...", "This lets a user ...". Never "had no way to" or "could not".
-- Then point at the code: the files that changed, as paths. No explanation of how it works.
+- Then point at the code: the files that changed, as paths. No explanation of how it works. On a branch's first commit these are links instead; see "First commit on a new branch".
 - No mechanism detail (routes, headers, flags, function names). A reader who wants it opens the code.
 - **Changelog link.** Gitea fills a pull request's description from the branch's commit message, so when the branch has a changelog fragment, the body includes its full URL on its own line, as `Changelog: <url>`. A path or filename is not clickable. The form is `https://dev.rocketchat.app/<org>/<repo>/src/branch/<branch>/docs/changelog/<fragment>.md`, with the org and repo from `git remote get-url origin` (this Pipeline repo: `refuge/Pipeline`) and `<fragment>` the branch name with `/` replaced by `-`. Put the link in the first commit of the branch, since that commit's message becomes the PR text. The fragment must be pushed for the link to open.
 
@@ -67,6 +67,36 @@ To allow a user to open the Task Manager from the Refuge menu.
 See internal/shell/app.go, web/js/rfg_workflows_directory.js
 
 Changelog: https://dev.rocketchat.app/refuge/Pipeline/src/branch/comfy-task-manager/docs/changelog/comfy-task-manager.md
+```
+
+## First commit on a new branch
+
+In any repo, the first commit of every new branch of work also lists the branch's files and documentation as links to that branch on the repo's host, so a reviewer can open them straight from the history (and, where the host fills a PR description from the commits, from the PR).
+
+- Build each link from `git remote get-url origin` and the **branch name**, never a commit SHA, so it keeps showing the file as the branch moves on. Turn an SSH remote (`git@host:org/repo.git`) into `https://host/org/repo`, and drop the `.git`.
+  - Gitea or Forgejo: `https://<host>/<org>/<repo>/src/branch/<branch>/<path>`
+  - GitHub: `https://github.com/<org>/<repo>/blob/<branch>/<path>`
+  - GitLab: `https://<host>/<org>/<repo>/-/blob/<branch>/<path>`
+  - Another host: ask once which form it uses.
+- **Files:** the code and tests the work changes or adds.
+- **Documentation:** the docs for the work: the changelog fragment first if the repo keeps one (see the changelog link rule above), then readmes, feature docs or specs. List them even when a later commit writes them, since a branch link opens once the file is pushed.
+- Add `Issue: #N` when the work has an issue.
+- These links replace the plain "See <paths>" line for that commit, and include the changelog link. Later commits keep plain paths.
+- If the first commit went in without the links and nothing is pushed, reword it. Once pushed, put the links in the PR description instead of rewriting history.
+- A repo whose own `commit-message` skill says more about this (such as the Pipeline repo's) adds to these rules.
+
+```
+Tests: the update adds to PATH without repeating entries (failing)
+
+So a user's PATH keeps one copy of each entry however often the update runs.
+
+Files:
+- https://dev.rocketchat.app/refuge/Pipeline/src/branch/fix-user-path-duplicates/python/libraries/features/apply.py
+
+Documentation:
+- https://dev.rocketchat.app/refuge/Pipeline/src/branch/fix-user-path-duplicates/docs/changelog/fix-user-path-duplicates.md
+
+Issue: #1124
 ```
 
 ## Never
