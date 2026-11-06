@@ -55,6 +55,7 @@ See apps/launcher/open_button.py
 - One short line on the purpose, from the user's side, stated positively. Vary the opener like a person would: "To allow a user to ...", "Now a user can ...", "So you can ...", "This lets a user ...". Never "had no way to" or "could not".
 - Then point at the code: the files that changed, as paths. No explanation of how it works.
 - No mechanism detail (routes, headers, flags, function names). A reader who wants it opens the code.
+- **Changelog link.** Gitea fills a pull request's description from the branch's commit message, so when the branch has a changelog fragment, the body includes its full URL on its own line, as `Changelog: <url>`. A path or filename is not clickable. The form is `https://dev.rocketchat.app/<org>/<repo>/src/branch/<branch>/docs/changelog/<fragment>.md`, with the org and repo from `git remote get-url origin` (this Pipeline repo: `refuge/Pipeline`) and `<fragment>` the branch name with `/` replaced by `-`. Put the link in the first commit of the branch, since that commit's message becomes the PR text. The fragment must be pushed for the link to open.
 
 Example:
 
@@ -64,6 +65,8 @@ Can now open the Task Manager from the ComfyUI Refuge menu
 To allow a user to open the Task Manager from the Refuge menu.
 
 See internal/shell/app.go, web/js/rfg_workflows_directory.js
+
+Changelog: https://dev.rocketchat.app/refuge/Pipeline/src/branch/comfy-task-manager/docs/changelog/comfy-task-manager.md
 ```
 
 ## Never

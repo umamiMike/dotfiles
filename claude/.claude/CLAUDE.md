@@ -37,6 +37,10 @@ These rules apply universally to all my projects unless overridden by a local pr
 
 @docs/work-log.md
 
+## Feature context
+
+@docs/feature-context.md
+
 ## Paths
 
 @docs/paths.md
