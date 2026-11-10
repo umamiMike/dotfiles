@@ -1,7 +1,18 @@
-ffmpeg \
-  -i "$1" \
+#!/bin/bash
+set -e
+. "$(dirname "$(readlink -f "$0")")/vid-functions.sh"
+in_name=$(vid_in "$1")
+base="${in_name%.*}"
+mid="${base}_intermediate.mp4"
+out=$(vid_out "$in_name" _stretch .mp4)
+
+ffmpeg -nostdin -y \
+  -i "$in_name" \
   -crf 10 \
   -vf "minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1" \
-  "$1"_intermediate.mp4
+  "$mid" >&2
 
-ffmpeg -i "$1"_intermediate.mp4 -filter:v "setpts=2.0*PTS" "$1"_stretch.mp4
+ffmpeg -nostdin -y -i "$mid" -filter:v "setpts=2.0*PTS" "$out" >&2
+
+vid_cleanup "$in_name"
+echo "$out"

@@ -1,30 +1,58 @@
-vid_read_arg_or_stdin() {
-	echo "${1:-$(cat)}"
+# Shared helper for vid-* commands. Source it; do not execute it.
+# Convention: input path from $1 or stdin, only the output path on stdout,
+# everything else (ffmpeg progress, errors) on stderr.
+
+vid_in() {
+	if [ -n "$1" ]; then
+		printf '%s\n' "$1"
+	else
+		head -n1
+	fi
 }
-vid_double_speed () { 
-	in_name=$(vid_read_arg_or_stdin "$1")
-	outname="${in_name}_dbl.mp4"
-	ffmpeg -hide_banner -loglevel error -i "$in_name" -filter:v "setpts=0.5*PTS" -filter:a "atempo=2.0" "$outname" 
-	echo "$outname"
+
+VID_TMP="${TMPDIR:-/tmp}/vid-pipe"
+
+# Decided at source time: vid_out runs inside $(...), where stdout is never a tty.
+if [ -t 1 ]; then VID_LAST=1; else VID_LAST=0; fi
+
+# vid_base IN -> name stem (no extension) the final output should carry.
+# For a temp intermediate it is read from its .src sidecar (original dir and
+# name plus the suffixes applied so far); otherwise the input's own stem.
+vid_base() {
+	local in="$1"
+	case "$in" in
+		"$VID_TMP"/*)
+			if [ -f "${in%.*}.src" ]; then
+				cat "${in%.*}.src"
+				return
+			fi
+			;;
+	esac
+	printf '%s\n' "${in%.*}"
 }
 
-vid_scale_1080 () {
-in_name=$(vid_read_arg_or_stdin "$1")
-outname="${in_name}_1080.mp4"
-	
-$(ffmpeg -hide_banner -loglevel error  -i "$in_name" -vf scale=1920:-2 -c:a copy "$outname"  )
+# vid_out IN SUFFIX EXT -> output path.
+# Last step (stdout is a terminal): next to the original source, accumulated name.
+# Middle step (stdout is piped): $VID_TMP/<7-char sha>EXT, plus a .src sidecar
+# holding the stem to use for the final output. The sha covers the input's
+# abs path, size, mtime and the suffix.
+vid_out() {
+	local in="$1" suffix="$2" ext="$3" base sha
+	base=$(vid_base "$in")
+	if [ "$VID_LAST" = 1 ]; then
+		printf '%s\n' "${base}${suffix}${ext}"
+	else
+		sha=$(printf '%s|%s|%s' "$(readlink -f "$in")" "$(stat -c '%s %Y' "$in")" "$suffix" | sha1sum | cut -c1-7)
+		mkdir -p "$VID_TMP"
+		printf '%s' "${base}${suffix}" > "$VID_TMP/${sha}.src"
+		printf '%s\n' "$VID_TMP/${sha}${ext}"
+	fi
+}
 
-# rm $in_name
-echo "$outname"
-} 
-
-
-vid_shrink () {
-
-in_name=$(vid_read_arg_or_stdin "$1")
-outname="${in_name}_shrink.mp4"
-
-$(ffmpeg -hide_banner -loglevel error  -i "$in_name" -c:v libx264 -preset slow -crf 28 -r 15 -c:a aac -b:a 128k  "$outname"  )
-
-echo "$outname"
+# vid_cleanup IN: delete IN (and its sidecar) if it is a temp intermediate.
+# Call after the step succeeded.
+vid_cleanup() {
+	case "$1" in
+		"$VID_TMP"/*) rm -f "$1" "${1%.*}.src" ;;
+	esac
 }

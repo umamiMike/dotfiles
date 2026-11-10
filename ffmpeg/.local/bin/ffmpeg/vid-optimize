@@ -1,5 +1,11 @@
 #!/bin/bash
-in_name="$1"
-outname="${in_name%.*}_optimized.mov"
+set -e
+. "$(dirname "$(readlink -f "$0")")/vid-functions.sh"
+in_name=$(vid_in "$1")
+base="${in_name%.*}"
+out=$(vid_out "$in_name" _optimized .mov)
 
-ffmpeg -i "$in_name" -b 1000k "$outname"
+ffmpeg -nostdin -y -i "$in_name" -b 1000k "$out" >&2
+
+vid_cleanup "$in_name"
+echo "$out"
