@@ -1,0 +1,45 @@
+#!/bin/bash
+set -e
+. "$(dirname "$(readlink -f "$0")")/vid-functions.sh"
+# Usage: vid-slideshow [-s] [seconds] [file]       fixed interval (default 3 s)
+#        vid-slideshow [-s] -d [threshold] [file]  new slide on screen change
+# The file is read from stdin if omitted.
+#
+# Turns the video into a slideshow to cut file size. Each slide is repeated up
+# to 10 fps so players seek normally (repeats cost almost nothing in H.264).
+# Encodes at CRF 28 with the slow preset and re-encodes audio as AAC at 64k.
+# Duration and resolution are unchanged.
+#
+# Fixed interval: keeps one frame every <seconds> seconds (fps=1/N).
+# -d: keeps frame 0 and every frame whose difference from the previous frame
+# (ffmpeg's "scene" score, 0 to 1) is above <threshold> (default 0.01), and
+# holds each until the next change. A higher threshold gives fewer slides.
+mode=interval
+secs=3
+thresh=0.01
+numeric() { case "$1" in ''|*[!0-9.]*) return 1 ;; *) return 0 ;; esac; }
+if [ "$1" = "-d" ]; then
+	mode=diff
+	shift
+	if numeric "$1"; then thresh="$1"; shift; fi
+elif numeric "$1"; then
+	secs="$1"
+	shift
+fi
+in_name=$(vid_in "$1")
+out=$(vid_out "$in_name" _slideshow .mp4)
+
+if [ "$mode" = diff ]; then
+	dur=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$in_name")
+	# tpad holds the last slide through the end; -t trims to the real duration.
+	vf="select='eq(n\,0)+gt(scene\,${thresh})',fps=10,tpad=stop_mode=clone:stop_duration=${dur}"
+	dur_opt=(-t "$dur")
+else
+	vf="fps=1/${secs},fps=10"
+	dur_opt=()
+fi
+
+ffmpeg -nostdin -y -hide_banner -loglevel error -i "$in_name" -vf "$vf" "${dur_opt[@]}" -c:v libx264 -preset slow -crf 28 -c:a aac -b:a 64k "$out" >&2
+
+vid_cleanup "$in_name"
+echo "$out"

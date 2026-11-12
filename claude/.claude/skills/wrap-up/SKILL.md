@@ -1,6 +1,6 @@
 ---
 name: wrap-up
-description: One procedure to record a session's work in every place it belongs: the repo's changelog and docs on the branch, the dev_docs vault (work log, changelog entry, open threads), memory, and the repo's own skills or CLAUDE.md for reusable gotchas. Routes each fact to one home and calls the skills that already do each part. Load on /wrap-up, or when asked to wrap up, record this session, close out, or "update the docs, memory and skills".
+description: One procedure to record a session's work in every place it belongs: the repo's changelog and docs on the branch, the dev_docs vault (work log, the Kanban card note, open threads), memory, and the repo's own skills or CLAUDE.md for reusable gotchas. Routes each fact to one home and calls the skills that already do each part. Load on /wrap-up, or when asked to wrap up, record this session, close out, or "update the docs, memory and skills".
 ---
 
 # Wrap up
@@ -35,8 +35,8 @@ replace the skills it calls: use them for the format of each write.
 First match wins.
 
 1. **A change to this repo's behaviour** goes to the repo's changelog, through the repo's own changelog skill when it has one (this Pipeline repo: `docs/changelog/<branch>.md` and one index line in `docs/changelog.md`). A changed readme or spec the change affects is edited on the branch too. Do not use a generic root `CHANGELOG.md` when the repo's `CLAUDE.md` says the repo does not have one.
-2. **What was done today, in any repo** goes to the `work-log` skill (one line in the `## Work log` block of today's daily note), then the `dev-docs-update` skill for the detail entry and the requirement note's built and verified fields.
-3. **Open threads, decisions and unverified items for an app** go in that app's notes in the vault (`apps/<app>/`), as `Update YYYY-MM-DD:` lines in the relevant requirement note, newest last. Open items are written as who is waiting for what.
+2. **What was done today, in any repo** goes to the `work-log` skill (one line in the `## Work log` block of today's daily note, linking the card), then the `dev-docs-update` skill for the dated section in the Kanban card note the work belongs to. The vault changelog entry files and requirement notes are the earlier method and are not added to.
+3. **Open threads, decisions and unverified items for an app** go in the card note's `## Not done` and `## Changes made (YYYY-MM-DD)` sections (`apps/<app>/cards/`). Open items are written as who is waiting for what. For the Pipeline repo, which still uses requirement notes, they go as `Update YYYY-MM-DD:` lines in the relevant requirement note, newest last.
 4. **How the user wants Claude to work** (a correction, or an approach they confirmed) goes to memory as a `feedback` file, with a **Why:** and a **How to apply:** line.
 5. **Who the user is, a project constraint, or where something lives outside the repo** goes to memory as `user`, `project` or `reference`. Convert relative dates to absolute ones.
 6. **A reusable recipe or gotcha for one tool or area of a repo** goes in that repo's skill that already covers the area (this Pipeline repo: `troubleshooting-pipeline-issues`, `gitea` and similar), or in the repo's `CLAUDE.md` when it applies to the whole repo. If no skill covers the area, say so in the report and do not invent one without asking.
@@ -57,7 +57,7 @@ First match wins.
 
 ## 3. Write
 
-After "go", in this order: repo docs on the branch, vault (the daily note, the changelog entries, the notes, then the Pipeline kanban), memory, repo skills.
+After "go", in this order: repo docs on the branch, vault (the daily note, the card note, then the Pipeline kanban), memory, repo skills.
 
 - **Memory.** Memory is `~/.claude/projects/<project>/memory/`. Check for an existing file that covers the fact and update it instead of adding a duplicate. Delete a memory that turned out to be wrong. One fact per file, with the frontmatter from the memory instructions, and one line added to `MEMORY.md` per new file.
 - **Repo skills.** Edit the existing `SKILL.md`. Keep the same voice and keep it short. A recipe states the command and the one thing that is easy to get wrong.

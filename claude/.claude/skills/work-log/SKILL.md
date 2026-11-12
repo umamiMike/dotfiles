@@ -11,9 +11,9 @@ The user's daily work log is the `## Work log` block of the day's note in the de
 
 - **Edit the vault only. Never commit in it.** A sync tool commits it.
 - **Only touch the `## Work log` block.** The rest of a daily note is the user's own writing. Create the note with just the block when the day's note is missing.
-- No em-dashes. Links are standard Markdown, relative to `daily-journal/` (so `../apps/<app>/changelog/<slug>.md`).
+- No em-dashes. Links are standard Markdown, relative to `daily-journal/` (so `../apps/<app>/cards/<card>.md`, spaces written `%20`).
 - Say what is built and what was seen working. Never write "works" for something only tested in code.
-- Keep each line short: the capability, the commit hash, and the detail link. No branch names, rebase or push state, test methods, or lists of what was and was not run. A line that needs more than that belongs in the changelog entry or the detail file.
+- Keep each line short: the capability, the commit hash, and the detail link. No branch names, rebase or push state, test methods, or lists of what was and was not run. A line that needs more than that belongs in the card note.
 
 ## After a commit, or other work worth keeping
 
@@ -25,10 +25,10 @@ The user's daily work log is the `## Work log` block of the day's note in the de
 
 ### comfy-refuge (app)
 
-- A user can see a release tag in the version badge (4c12434) - [detail](../apps/comfy-refuge/changelog/app-version-badge-tag.md)
+- A user can see a release tag in the version badge (4c12434) - [detail](../apps/comfy%20standalone/cards/version%20badge.md)
 ```
 
-   The text is the commit's title, the capability in the commit-message style. The parentheses hold only the short commit hash, and the PR number once it is merged (`2b0f4523, #1087`), or are left out for work with no commit. Nothing else goes in them. The detail link is there only when a detail entry exists.
+   The text is the commit's title, the capability in the commit-message style. The parentheses hold only the short commit hash, and the PR number once it is merged (`2b0f4523, #1087`), or are left out for work with no commit. Nothing else goes in them. The detail link points at the Kanban card note the work belongs to, and is there only when there is one.
    **Pipeline tool sub-headings.** The `### Pipeline` repo holds many tools, so do your best to group its lines under a `#### <tool>` sub-heading, named as the user names the tool:
 
    ```
@@ -52,7 +52,7 @@ The user's daily work log is the `## Work log` block of the day's note in the de
    - A line that fits no tool goes at the top of the repo's section, above its sub-headings.
    - Other repos have one app each, so they get no sub-headings.
    - `weekly.py` ignores `####` lines. The weekly log still groups by repo and day, and each bullet keeps its text.
-3. If the repo has a vault app folder with a changelog, also follow the `dev-docs-update` skill (the entry file, the changelog link, the requirement files). The work log line is the index, and the changelog entry is the detail.
+3. Also follow the `dev-docs-update` skill: append a dated section to the card note the work belongs to. The work log line is the index, and the card note is the detail. The vault changelog entry files and requirement notes are not added to.
 4. Work with no commit (a meeting, a plan, a requirement logged) goes under `### Planning`, or the repo's heading if it belongs to one.
    The Gitea issues the user creates go under `### Issues created`, one line each. Run `python3 ~/.claude/skills/work-log/issues.py` (or `--date YYYY-MM-DD`). It is read-only on Gitea, asks for the issues created by the signed-in account, adds the lines to that day's block, and can be run again without adding twice.
 5. Do not add the same line twice. Check the block first, by the commit hash or the title.
@@ -71,7 +71,7 @@ It writes `dev_docs/worklogs/YYYY-MM-DD.md`, named for the Wednesday it ends on 
 
 ## Backfilling from a changelog
 
-To fill past days from a per-app changelog (`apps/<app>/changelog.md`), run `python3 ~/.claude/skills/work-log/backfill.py apps/<app>`. It adds each dated entry to that day's block, with the commit read from the entry file, makes a note that is missing with just the block, never touches text outside the block, and skips a line whose link is already there, so it can be run again.
+To fill past days from an older per-app changelog (`apps/<app>/changelog.md`, the earlier method), run `python3 ~/.claude/skills/work-log/backfill.py apps/<app>`. It adds each dated entry to that day's block, with the commit read from the entry file, makes a note that is missing with just the block, never touches text outside the block, and skips a line whose link is already there, so it can be run again.
 
 ## Never
 
