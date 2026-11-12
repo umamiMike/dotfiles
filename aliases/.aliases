@@ -160,6 +160,34 @@ gwadd() {
 	cd "$dest"
 }
 
+# for each item, ask y/n and run <fn> <item> on yes
+ask-each() {
+	local fn=$1 item reply
+	shift
+	[ -z "$fn" ] && { echo "usage: ask-each <fn> <item...>" >&2; return 2; }
+	for item in "$@"; do
+		read -r "reply?$item? [y/N] "
+		[[ $reply == [yY]* ]] && "$fn" "$item"
+	done
+}
+
+_absorb-skill-copy() {
+	local name dest
+	name=$(basename "$1")
+	dest="$HOME/.dotfiles/claude/.claude/skills/$name"
+	if [ -e "$dest" ]; then
+		echo "skip: $dest already exists" >&2
+		return 1
+	fi
+	cp -r "${1%/}" "$dest" && echo "absorbed $name"
+}
+
+# offer each skill in ./.claude/skills/ for copying into the dotfiles skills dir
+absorb-skill() {
+	[ -d .claude/skills ] || { echo "no .claude/skills in $PWD" >&2; return 1; }
+	ask-each _absorb-skill-copy .claude/skills/*(/N)
+}
+
 alias n-gsno='nvim $(gdnos | fzf)'     # open staged files
 alias n-gano='nvim $(g-files | fzf)'     # open any changed/untracked file
 # remind what aliases and functions do
