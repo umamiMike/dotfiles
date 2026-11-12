@@ -1,0 +1,30 @@
+#!/bin/bash
+# End of a vid pipeline: read the temp file path from stdin, move it to
+# the name given as $1 (prompted for on the tty if omitted).
+set -e
+. "$(dirname "$(readlink -f "$0")")/vid-functions.sh"
+in_name=$(vid_in "")
+name="$1"
+
+if [ -z "$name" ]; then
+	printf 'Output name: ' >&2
+	read -r name </dev/tty
+fi
+if [ -z "$name" ]; then
+	echo "vid-out: no output name given" >&2
+	exit 1
+fi
+
+# Bare name with no extension takes the input's extension.
+case "$(basename "$name")" in
+	*.*) ;;
+	*) name="${name}.${in_name##*.}" ;;
+esac
+
+# Move a temp intermediate; copy anything else so an original is never lost.
+case "$in_name" in
+	"$VID_TMP"/*) mv -f "$in_name" "$name"; rm -f "${in_name%.*}.src" ;;
+	*) cp -f "$in_name" "$name" ;;
+esac
+
+echo "$name"
