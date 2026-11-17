@@ -41,6 +41,10 @@ These rules apply universally to all my projects unless overridden by a local pr
 
 @/mnt/c/Users/mikew/repos/dev_docs/docs/feature-context.md
 
+## Kanban cards and agents
+
+@docs/kanban-cards.md
+
 ## Paths
 
 @docs/paths.md
