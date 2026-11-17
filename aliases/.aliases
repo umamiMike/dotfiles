@@ -27,6 +27,7 @@ alias gcb='git checkout -b'       # git checkout new branch
 alias gca='git commit --amend'    # git commit --amend
 alias gcme='git commit -m '       # git commit -m
 alias gd='git diff'               # git diff
+alias gdm='git diff origin/main...HEAD'
 alias gdt='git difftool'               # git diff
 alias gdh='git diff HEAD~1'       # diff the last commit
 alias gf="git fetch"
@@ -121,6 +122,13 @@ gwcd() {
 	[ -n "$target" ] && cd "$target"
 }
 
+gwremove() {
+	local line target
+	line=$(git worktree list | sed 's|/\.git[^ ]*||' | sort -u | fzf)
+	target=$(echo "$line" | awk '{print $1}')
+	[ -n "$target" ] && git worktree remove "$target"
+}
+
 # add a worktree for a branch at <repo parent>/worktrees/<repo>/<branch> and cd into it (-b creates a new branch)
 gwadd() {
 	local create=0 branch common main dest remotes existing
@@ -172,12 +180,14 @@ ask-each() {
 }
 
 _absorb-skill-copy() {
-	local name dest
+	local name dest reply
 	name=$(basename "$1")
 	dest="$HOME/.dotfiles/claude/.claude/skills/$name"
 	if [ -e "$dest" ]; then
-		echo "skip: $dest already exists" >&2
-		return 1
+		git --no-pager diff --no-index --color "$dest" "${1%/}"
+		read -r "reply?$dest exists, overwrite? [y/N] "
+		[[ $reply == [yY]* ]] || { echo "skipped $name"; return 1; }
+		rm -rf "$dest"
 	fi
 	cp -r "${1%/}" "$dest" && echo "absorbed $name"
 }
