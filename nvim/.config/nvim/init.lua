@@ -62,6 +62,7 @@ local git = require 'custom.git'
 local lsp = require 'custom.lsp'
 local search = require 'custom.search'
 local test = require 'custom.test'
+local ai = require 'custom.ai'
 -- NOTE: Here is where you install your plugins.
 require('lazy').setup({
   git.gitsigns,
@@ -154,6 +155,7 @@ require('lazy').setup({
         { '<leader>T', group = '[T]esting' },
         { '<leader>l', group = '[L]SP' },
         git.whichkey_spec,
+        ai.whichkey_spec,
       },
     },
   },

@@ -15,7 +15,7 @@ then
   alias dcdu="docker compose down && docker compose up -d && docker compose logs -f"
 fi
 
-alias largest-dirs='du -hcks * | sort -rn | head'    # disk usage of cwd entries, largest first
+alias largest-dirs='du -sh ./* 2>/dev/null | sort -rh | head -20'    # disk usage of cwd entries, largest first
 
 # use git.exe when cwd is in the Windows domain (drive path or non-WSL UNC), else the Linux git
 
@@ -528,3 +528,8 @@ alias n-fzf='nvim $(rg --files | fzf)'
 # EX: history | w-strip-first will remove the numbering
 # Terminal convenience ==========================================
 w-strip-first() { awk '{$1=""; sub(/^ /, ""); print}'; }
+
+cat-all() {
+find . -type d \( -name .git -o -name dist-newstyle -o -name node_modules \) -prune -o -type f -exec grep -Iq . {} \; -exec tail -n +1 {} +j
+}
+compare-last() { nvim -d "$1" <(sh -c "$2"); }
