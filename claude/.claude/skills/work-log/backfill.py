@@ -1,9 +1,9 @@
-"""Fill the daily notes' `## Work log` blocks from a per-app changelog in the dev_docs vault.
+"""Fill the daily notes' `## Work log` blocks from a changelog in the dev_docs vault.
 
-    python3 backfill.py apps/comfy-refuge            # the app folder, relative to the vault
-    python3 backfill.py apps/comfy-refuge --vault PATH
+    python3 backfill.py comfy-refuge                 # the vault folder (an epic or an app), relative to the vault
+    python3 backfill.py comfy-refuge --vault PATH
 
-Reads `<app>/changelog.md`: each `## YYYY-MM-DD` section, its `### <heading>` groups and their `- [title](changelog/x.md)`
+Reads `<folder>/changelog.md`: each `## YYYY-MM-DD` section, its `### <heading>` groups and their `- [title](changelog/x.md)`
 lines. For each, a line goes into `daily-journal/YYYY-MM-DD.md` under the same heading (a heading ending "(requirements and
 issues)" becomes "Planning"), with the commit read from the entry file. A note that is missing is made with just the block.
 Nothing outside the block is touched, and a line whose link is already in the block is not added again. Sections that are
@@ -127,7 +127,7 @@ def backfill(vault: Path, app: str) -> dict[str, int]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("app", help="the vault app folder, such as apps/comfy-refuge")
+    parser.add_argument("app", help="the vault folder, such as comfy-refuge or apps/timelogger")
     parser.add_argument("--vault", type=Path, default=DEFAULT_VAULT)
     args = parser.parse_args(argv)
     added = backfill(args.vault, args.app)
