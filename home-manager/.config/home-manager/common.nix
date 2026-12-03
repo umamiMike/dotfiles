@@ -28,6 +28,7 @@
     tmux
     tmuxinator
     nil
+	openscad
   ];
 
   home.file = {};
