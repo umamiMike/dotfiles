@@ -37,7 +37,7 @@ handle() {
 		name=${branch//\//-}
 		target="$root/$name"
 		# Pipeline needs its worktree in a Pipeline subdirectory or its libraries break
-		[ "${repo,,}" = "pipeline" ] && target="$target/Pipeline"
+		[ "$(printf '%s' "$repo" | tr '[:upper:]' '[:lower:]')" = "pipeline" ] && target="$target/Pipeline"
 		if [ "$path" = "$target" ]; then
 			echo "ok     $path"
 		elif [ -e "$target" ]; then
