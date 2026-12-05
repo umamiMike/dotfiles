@@ -231,10 +231,10 @@ vim.keymap.set('n', '<C-S-k>', '<C-w>K', { desc = 'Move window to the upper' })
 vim.keymap.set('v', '<leader>ew', commands.extract_to_new_file, { desc = 'Extract selected text to new file' })
 
 vim.keymap.set('n', '<C-l>', function()
-  vim.cmd 'cnext'
+  if not pcall(vim.cmd.cnext) then vim.cmd.cfirst() end
 end, { desc = 'cnext' })
 vim.keymap.set('n', '<C-h>', function()
-  vim.cmd 'cprev'
+  if not pcall(vim.cmd.cprev) then vim.cmd.clast() end
 end, { desc = 'cprev' })
 
 vim.keymap.set('n', 'td', commands.toggle_buf, { desc = 'Toggle todo.md' })

@@ -54,6 +54,21 @@ end, { desc = 'diff file against revision' })
 vim.keymap.set('n', '<leader>gc', ':Git commit', { desc = 'Make a git commit' })
 vim.keymap.set('n', '<leader>gca', ':Git commit --amend', { desc = 'Amend the commit message' })
 vim.keymap.set('n', '<leader>ga', ':Git add %<CR>', { desc = 'add current file' })
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = 'qf',
+  callback = function(ev)
+    vim.keymap.set('n', 'D', function()
+      local item = vim.fn.getqflist()[vim.fn.line('.')]
+      local name = item and vim.api.nvim_buf_get_name(item.bufnr) or ''
+      -- fugitive://<gitdir>//<hash>/<path>; gitdir may be repo.git/worktrees/<name> in a bare repo
+      local hash = name:match('^fugitive://.*//(%x+)/')
+      if not hash then return vim.notify('No commit on this line') end
+      vim.cmd('wincmd p')
+      vim.cmd('Gedit')
+      vim.cmd('Gvdiffsplit ' .. hash)
+    end, { buffer = ev.buf, desc = 'Diff commit vs working file' })
+  end,
+})
 
 ----- repo keymaps
 local GITEA_HOST = 'https://dev.rocketchat.app'
@@ -123,5 +138,31 @@ vim.keymap.set('n', '<leader>gy', function()
     vim.notify('Copied: ' .. url)
   end
 end, { desc = '[Y]ank remote line URL' })
+
+----- branch files
+-- Files changed on this branch since it left main, uncommitted edits included, in the quickfix list.
+vim.api.nvim_create_user_command('BranchFiles', function()
+  local dir = vim.fn.expand '%:p:h'
+  if dir == '' or vim.fn.isdirectory(dir) == 0 then dir = vim.fn.getcwd() end
+  local root = git_out(dir, 'rev-parse', '--show-toplevel')
+  if not root then
+    return vim.notify('Not in a git repo', vim.log.levels.WARN)
+  end
+  local base = git_out(root, 'merge-base', 'main', 'HEAD') or git_out(root, 'merge-base', 'origin/main', 'HEAD')
+  if not base then
+    return vim.notify('No merge-base with main or origin/main', vim.log.levels.WARN)
+  end
+  local files = vim.fn.systemlist { 'git', '-C', root, 'diff', '--name-only', base }
+  if vim.v.shell_error ~= 0 or #files == 0 then
+    return vim.notify('No files changed on this branch')
+  end
+  local items = {}
+  for _, f in ipairs(files) do
+    table.insert(items, { filename = root .. '/' .. f, lnum = 1, text = f })
+  end
+  vim.fn.setqflist({}, ' ', { title = 'Branch files since ' .. base:sub(1, 8), items = items })
+  vim.cmd 'copen'
+end, { desc = 'Files changed on this branch vs main, to quickfix' })
+vim.keymap.set('n', '<leader>gB', '<cmd>BranchFiles<CR>', { desc = '[B]ranch files to quickfix' })
 
 return M

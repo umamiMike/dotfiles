@@ -131,16 +131,19 @@ gwremove() {
 
 # add a worktree for a branch at <repo parent>/worktrees/<repo>/<branch> and cd into it (-b creates a new branch)
 gwadd() {
-	local create=0 branch common main dest remotes existing
+	local create=0 branch common main name dest remotes existing
 	if [ "$1" = "-b" ]; then create=1; shift; fi
 	branch=$1
 	[ -z "$branch" ] && { echo "usage: gwadd [-b] <branch>" >&2; return 2; }
 
 	common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
 	main=$(dirname "$common")
-	dest="$(dirname "$main")/worktrees/$(basename "$main")/${branch//\//-}"
+	name=$(basename "$main")
+	# a bare repo's common dir is the repo itself (pipeline.git -> pipeline), not <repo>/.git
+	[ "$(git config --file "$common/config" --type=bool core.bare)" = true ] && name=$(basename "$common" .git)
+	dest="$(dirname "$main")/worktrees/$name/${branch//\//-}"
 	# Pipeline needs its worktree in a Pipeline subdirectory or its libraries break
-	[ "${$(basename "$main"):l}" = "pipeline" ] && dest="$dest/Pipeline"
+	[ "${name:l}" = "pipeline" ] && dest="$dest/Pipeline"
 
 	existing=$(git worktree list --porcelain | awk -v b="refs/heads/$branch" '/^worktree /{p=substr($0,10)} $0=="branch " b {print p}')
 	if [ -n "$existing" ]; then
