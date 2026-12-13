@@ -17,6 +17,11 @@
     git-filter-repo
     go
     lua
+	rustc
+    cargo
+    rustfmt
+    clippy
+    rust-analyzer
     hugo
     google-cloud-sdk
     cabal-install
